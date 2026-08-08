@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "587956816937",
+    "project_id": "aimirror-1fe59",
+    "storage_bucket": "aimirror-1fe59.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:587956816937:android:79a23a6cfcffcefea66038",
+        "android_client_info": {
+          "package_name": "com.screenmirror.remotetv.smartremotecontrol"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDkPv4APS9JA5KcBAq3aXiWLWdNime2y1s"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

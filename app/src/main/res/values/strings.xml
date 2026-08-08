@@ -45,6 +45,7 @@
     <string name="settings_terms">Terms of Service</string>
     <string name="settings_app_language">App Language</string>
     <string name="settings_version">Version</string>
+    <string name="settings_haptic_feedback">Haptic Feedback</string>
     <string name="permission_title">Permission Required</string>
     <string name="permission_subtitle">To cast photos, videos, and audio to your TV, please grant storage permissions.</string>
     <string name="permission_continue">Continue</string>
@@ -93,5 +94,34 @@
     <string name="screen_mirroring_dont_leave">Don\'t leave this page before connected.</string>
     <string name="settings_languages">Languages</string>
     <string name="settings_share_app">Share App</string>
-    <string name="settings_rate_app">Rate App</string>
+    <string name="settings_rate_app">Rate App</string>    <string name="first_3_days_free">First 3 days free</string>
+    <string name="lifetime_11_11_us">Lifetime: 00 US$</string>
+    <string name="manage_all_your_samsung_devices_with_one_remote">Manage all your home TVs with one remote</string>
+    <string name="no_ads_just_pure_functionality">No ads, just pure functionality</string>
+    <string name="user_friendly_and_simple_navigation">User-friendly and simple navigation</string>
+    <string name="full_access_to_all_remote_features">Full access to all remote features</string>
+    <string name="pay_once_use_forever">Pay once. Use forever</string>
+    <string name="start_free_connect_tv">Start FREE &amp; Connect TV</string>
+    <string name="no_payments_now">No payments now</string>
+    <string name="auto_renew_cancel_anytime">Auto renew. Cancel Anytime.</string>
+    <string name="terms">Terms</string>
+    <string name="privacy">Privacy</string>
+    <string name="applications">Applications</string>
+    <string name="customize">Customize</string>
+    <string name="num_0">0</string>
+    <string name="num_1">1</string>
+    <string name="num_2">2</string>
+    <string name="num_3">3</string>
+    <string name="num_4">4</string>
+    <string name="num_5">5</string>
+    <string name="num_6">6</string>
+    <string name="num_7">7</string>
+    <string name="num_8">8</string>
+    <string name="num_9">9</string>
+    <string name="enable_free_trial">Enable Free Trial</string>
+    <string name="upgrade_now">Upgrade Now</string>
+
+    <!-- Facebook SDK Placeholders -->
+    <string name="facebook_app_id">2294585814698837</string>
+    <string name="facebook_client_token">de19d5a26827bf586e3efb413b4120b2</string>
 </resources>

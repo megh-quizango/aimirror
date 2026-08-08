@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="close_button">Close button</string>
+    <string name="mraid_alert_accept">Accept</string>
+    <string name="mraid_alert_decline">Decline</string>
+    <string name="mraid_allow_calendar_event">Allow Ad to create a calendar event?</string>
+    <string name="mraid_allow_store_picture">"Allow Ad to store image in Picture gallery?"</string>
+    <string name="mraid_create_calendar_event">Create calendar event</string>
+    <string name="mraid_save_image">Save image</string>
+    <string description="This string appears within a window that describes an ad&apos;s contents. It indicates that the following text would be the body field (textual content) of the native ad. [CHAR_LIMIT=NONE]" name="native_body">
+    Body
+  </string>
+    <string description="This string appears within a window that describes an ad&apos;s contents. It indicates that the following text would be the headline field (title) of the native ad. [CHAR_LIMIT=NONE]" name="native_headline">
+    Headline
+  </string>
+    <string description="This string appears within a window that describes an ad&apos;s contents. It indicates that the following image / video would be the media view field (graphical content) of the native ad. [CHAR_LIMIT=NONE]" name="native_media_view">
+    Media View
+  </string>
+    <string name="test_ad">Test Ad</string>
+    <style name="Theme.GoogleMobileAds" parent="@android:style/Theme.Translucent">
+    <item name="android:windowTranslucentStatus">false</item>
+    <item name="android:windowNoTitle">true</item>
+    <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+    <item name="android:statusBarColor">@android:color/transparent</item>
+    <item name="android:navigationBarColor">@android:color/transparent</item>
+  </style>
+</resources>

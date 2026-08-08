@@ -1,0 +1,123 @@
+# Generated for com.google.protobuf.GeneratedMessageLite
+-keepclassmembers class * extends ads_mobile_sdk.zs0 {
+  <fields>;
+}
+##---------------Begin: proguard configuration for Gson  ----------
+# See https://github.com/google/gson/blob/main/examples/android-proguard-example/proguard.cfg
+
+# Gson specific classes
+-dontwarn sun.misc.**
+
+# Prevent proguard from stripping interface information from TypeAdapter, TypeAdapterFactory,
+# JsonSerializer, JsonDeserializer instances (so they can be used in @JsonAdapter)
+-keep class com.google.android.libraries.ads.mobile.sdk.internal.** extends com.google.gson.TypeAdapter
+-keep class com.google.android.libraries.ads.mobile.sdk.internal.** implements com.google.gson.TypeAdapterFactory
+-keep class com.google.android.libraries.ads.mobile.sdk.internal.** implements com.google.gson.JsonSerializer
+-keep class com.google.android.libraries.ads.mobile.sdk.internal.** implements com.google.gson.JsonDeserializer
+
+# Retain generic signatures of TypeToken and its subclasses with R8 version 3.0 and higher.
+-keep,allowobfuscation,allowshrinking class com.google.gson.reflect.TypeToken
+-keep,allowobfuscation,allowshrinking class * extends com.google.gson.reflect.TypeToken
+
+# Prevent R8 from leaving Data object members always null
+-keepclassmembers,allowobfuscation class * {
+  @com.google.gson.annotations.SerializedName <fields>;
+}
+
+# GSON keep rules.
+# Avoid optimization on GSON classes as this can introduce additional fields
+# into the class.
+-keep @com.google.android.libraries.ads.mobile.sdk.internal.annotations.GsonClass
+    class com.google.android.libraries.ads.mobile.sdk.internal.** { <fields>; }
+
+# Keep parameterless constructor and fields of GSON classes if the classes are
+# not shrunken away.
+-keepclassmembers
+  @com.google.android.libraries.ads.mobile.sdk.internal.annotations.GsonClass
+  class com.google.android.libraries.ads.mobile.sdk.internal.** {
+  <fields>;
+  <init>();
+}
+##---------------End: proguard configuration for Gson  ----------
+# Proguard cannot process META-INF/versions/9.
+# See https://discuss.gradle.org/t/meta-inf-version-duplicate-error-when-using-proguard/31380
+-dontwarn module-info
+
+# Keep the names of already obfuscated Google Mobile Ads code. Shrinking is
+# still allowed so unused code can be removed, but applying a second round of
+# obfuscation is unlikely to offer any size benefit and reduces Google's ability
+# to debug issues.
+-keepclasseswithmembers,allowshrinking class ads_mobile_sdk.** {
+  <fields>;
+  <methods>;
+}
+
+
+##---------------Begin: proguard configuration for Mediation  ----------
+# Keep implementations of the AdMob mediation adapter interfaces. Adapters for
+# third party ad networks implement these interfaces and are invoked by the
+# AdMob SDK via reflection.
+
+-keep class * implements com.google.android.gms.ads.mediation.MediationAdapter {
+  public *;
+}
+-keep class * implements com.google.ads.mediation.MediationAdapter {
+  public *;
+}
+-keep class * implements com.google.android.gms.ads.mediation.customevent.CustomEvent {
+  public *;
+}
+-keep class * implements com.google.ads.mediation.customevent.CustomEvent {
+  public *;
+}
+-keep class * extends com.google.android.gms.ads.mediation.MediationAdNetworkAdapter {
+  public *;
+}
+-keep class * extends com.google.android.gms.ads.mediation.Adapter {
+  public *;
+}
+##---------------End: proguard configuration for Mediation  ----------
+
+# Keep AppMeasurementSdk methods public. This is needed to call the
+# Firebase Analytics methods via reflection from the GMA SDK to support
+# Admob + Firebase integration.
+-keep class com.google.android.gms.measurement.api.AppMeasurementSdk {
+  public <methods>;
+}
+
+# Keep WebKit classes and methods public. This is needed to call the
+# WebKit 1.15.0+ methods via reflection from the GMA SDK to support
+# compilation against older WebKit versions.
+-keep class androidx.webkit.WebViewCompat { public <methods>; }
+-keep class androidx.webkit.WebViewStartUpConfig { public *; }
+-keep class androidx.webkit.WebViewStartUpConfig$Builder { public *; }
+-keep class androidx.webkit.WebViewCompat$WebViewStartUpCallback { public *; }
+-keep class androidx.webkit.WebViewStartUpResult { public <methods>; }
+-keep class androidx.webkit.StartUpLocation { public <methods>; }
+-keep class androidx.webkit.Profile { public <methods>; }
+-keep class androidx.webkit.WebViewFeature { public <fields>; }
+-dontwarn androidx.webkit.**
+
+# When built for Android API level < 30, Proguard warns that it can't find
+# android.telephony.TelephonyDisplayInfo (since it was added only in API level
+# 30). But, all its usages are guarded by runtime checks of the API level.
+# Hence, it is safe to suppress Proguard's warnings.
+-dontwarn android.telephony.TelephonyDisplayInfo
+
+# When built for Android API level < 30, Proguard warns that it can't find
+# android.view.Surface#setFrameRate(float, int) (since it was added only in API
+# level 30). But, all its usages are guarded by runtime checks of the API level.
+# Hence, it is safe to suppress Proguard's warnings.
+-dontwarn android.view.Surface
+
+# androidx.privacysandbox libraries reference AdServices classes from various
+# API levels/SDK extension versions to support backwards compatibility, but only
+# call methods which are available on the current API level. Hence, it is safe
+# to suppress Proguard's warnings.
+-dontwarn android.adservices.**
+
+-dontwarn com.google.common.annotations.GoogleInternal
+-dontwarn com.google.common.annotations.VisibleForTesting
+-dontwarn com.google.common.annotations.VisibleForTesting$Visibility
+
+-dontwarn com.google.crypto.tink.**
