@@ -3,6 +3,7 @@ package com.screenmirror.remotetv.smartremotecontrol.manager
 import android.util.Base64
 import android.util.Log
 import okhttp3.*
+import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
 import java.io.IOException
 import java.security.cert.X509Certificate
@@ -47,7 +48,7 @@ class SamsungRemoteController {
         const val KEY_GUIDE = "KEY_GUIDE"
         const val KEY_MENU = "KEY_MENU"
         const val KEY_INFO = "KEY_INFO"
-        const val KEY_TOOLS = "KEY_TOOLS"
+//        const val KEY_TOOLS = "KEY_TOOLS"
         
         const val KEY_0 = "KEY_0"
         const val KEY_1 = "KEY_1"
@@ -74,11 +75,23 @@ class SamsungRemoteController {
      * Creates a trust-all SSL context for the self-signed Samsung TV certificate.
      */
     private fun createTrustAllClient(): OkHttpClient {
-        val trustAllCerts = arrayOf<TrustManager>(object : X509TrustManager {
-            override fun checkClientTrusted(chain: Array<out X509Certificate>?, authType: String?) {}
-            override fun checkServerTrusted(chain: Array<out X509Certificate>?, authType: String?) {}
-            override fun getAcceptedIssuers(): Array<X509Certificate> = arrayOf()
-        })
+        val trustAllCerts = arrayOf<TrustManager>(
+            object : X509TrustManager {
+                override fun checkClientTrusted(
+                    chain: Array<out X509Certificate>?,
+                    authType: String?,
+                ) {
+                }
+
+                override fun checkServerTrusted(
+                    chain: Array<out X509Certificate>?,
+                    authType: String?,
+                ) {
+                }
+
+                override fun getAcceptedIssuers(): Array<X509Certificate> = arrayOf()
+            },
+        )
 
         val sslContext = SSLContext.getInstance("TLS")
         sslContext.init(null, trustAllCerts, java.security.SecureRandom())
@@ -217,30 +230,30 @@ class SamsungRemoteController {
     /**
      * Check if an app is installed on the Samsung TV.
      */
-    fun isAppInstalled(appId: String, callback: (Boolean) -> Unit) {
-        val ip = tvIpAddress
-        if (ip == null) {
-            callback(false)
-            return
-        }
-
-        val url = "http://$ip:$PORT_WS/api/v2/applications/$appId"
-        val client = OkHttpClient()
-        val request = Request.Builder().url(url).build()
-
-        client.newCall(request).enqueue(object : Callback {
-            override fun onFailure(call: Call, e: IOException) {
-                Log.e(TAG, "Failed to check if app is installed: ${e.message}")
-                callback(false)
-            }
-
-            override fun onResponse(call: Call, response: Response) {
-                val isInstalled = response.isSuccessful
-                response.close()
-                callback(isInstalled)
-            }
-        })
-    }
+//    fun isAppInstalled(appId: String, callback: (Boolean) -> Unit) {
+//        val ip = tvIpAddress
+//        if (ip == null) {
+//            callback(false)
+//            return
+//        }
+//
+//        val url = "http://$ip:$PORT_WS/api/v2/applications/$appId"
+//        val client = OkHttpClient()
+//        val request = Request.Builder().url(url).build()
+//
+//        client.newCall(request).enqueue(object : Callback {
+//            override fun onFailure(call: Call, e: IOException) {
+//                Log.e(TAG, "Failed to check if app is installed: ${e.message}")
+//                callback(false)
+//            }
+//
+//            override fun onResponse(call: Call, response: Response) {
+//                val isInstalled = response.isSuccessful
+//                response.close()
+//                callback(isInstalled)
+//            }
+//        })
+//    }
 
     /**
      * Launch an app on the Samsung TV.
@@ -255,7 +268,8 @@ class SamsungRemoteController {
         val url = "http://$ip:$PORT_WS/api/v2/applications/$appId"
         val client = OkHttpClient()
         // Empty body for POST request
-        val emptyBody = RequestBody.create(null, ByteArray(0))
+        val content = ByteArray(0)
+        val emptyBody = content.toRequestBody(null, 0, content.size)
         val request = Request.Builder()
             .url(url)
             .post(emptyBody)

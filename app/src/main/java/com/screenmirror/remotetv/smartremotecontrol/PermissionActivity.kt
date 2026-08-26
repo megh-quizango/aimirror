@@ -4,9 +4,8 @@ import android.Manifest
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import com.screenmirror.remotetv.smartremotecontrol.presentation.main.MainActivity
 import android.widget.Toast
-import android.provider.Settings
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -67,6 +66,7 @@ class PermissionActivity : BaseActivity() {
 @Composable
 fun PermissionScreen(onContinue: () -> Unit) {
     val context = LocalContext.current
+    val toastPermissionRequired = androidx.compose.ui.res.stringResource(R.string.toast_permission_required)
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions()
     ) { permissionsMap ->
@@ -74,21 +74,17 @@ fun PermissionScreen(onContinue: () -> Unit) {
         if (allGranted) {
             onContinue()
         } else {
-            Toast.makeText(context, context.getString(R.string.toast_permission_required), Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, toastPermissionRequired, Toast.LENGTH_SHORT).show()
         }
     }
 
     val requestPermissions = {
         val permissions = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             arrayOf(
-                Manifest.permission.READ_MEDIA_IMAGES,
-                Manifest.permission.READ_MEDIA_VIDEO,
-                Manifest.permission.READ_MEDIA_AUDIO,
                 Manifest.permission.NEARBY_WIFI_DEVICES
             )
         } else {
             arrayOf(
-                Manifest.permission.READ_EXTERNAL_STORAGE,
                 Manifest.permission.ACCESS_FINE_LOCATION
             )
         }
@@ -129,7 +125,7 @@ fun PermissionScreen(onContinue: () -> Unit) {
             Spacer(modifier = Modifier.height(16.dp))
 
             Text(
-                text = "Please grant the following permission\nto provide Cast to TV by Media",
+                text = "Please grant the following permission\nto connect to nearby devices",
                 color = Color.White.copy(alpha = 0.9f),
                 fontSize = 16.sp,
                 textAlign = TextAlign.Center,
@@ -237,11 +233,11 @@ fun AnimatedPermissionCard(onClick: () -> Unit) {
         else -> lerp(0f, 50f, (progress - 0.9f) / 0.1f)
     }
 
-    val handScale = when {
-        progress in 0.2f..0.3f -> lerp(1f, 0.85f, (progress - 0.2f) / 0.1f)
-        progress in 0.3f..0.4f -> lerp(0.85f, 1f, (progress - 0.3f) / 0.1f)
-        progress in 0.7f..0.8f -> lerp(1f, 0.85f, (progress - 0.7f) / 0.1f)
-        progress in 0.8f..0.9f -> lerp(0.85f, 1f, (progress - 0.8f) / 0.1f)
+    val handScale = when (progress) {
+        in 0.2f..0.3f -> lerp(1f, 0.85f, (progress - 0.2f) / 0.1f)
+        in 0.3f..0.4f -> lerp(0.85f, 1f, (progress - 0.3f) / 0.1f)
+        in 0.7f..0.8f -> lerp(1f, 0.85f, (progress - 0.7f) / 0.1f)
+        in 0.8f..0.9f -> lerp(0.85f, 1f, (progress - 0.8f) / 0.1f)
         else -> 1f
     }
     
@@ -272,7 +268,7 @@ fun AnimatedPermissionCard(onClick: () -> Unit) {
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                text = "Media Permission",
+                text = "Device Permission",
                 color = Color.Black,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.SemiBold
@@ -302,7 +298,7 @@ fun AnimatedPermissionCard(onClick: () -> Unit) {
                     // Thumb
                     Box(
                         modifier = Modifier
-                            .offset(x = thumbOffsetAnim.dp)
+                            .offset { androidx.compose.ui.unit.IntOffset(thumbOffsetAnim.dp.roundToPx(), 0) }
                             .size(28.dp)
                             .clip(CircleShape)
                             .background(thumbColor)
@@ -316,7 +312,7 @@ fun AnimatedPermissionCard(onClick: () -> Unit) {
                     modifier = Modifier
                         .padding(top = 16.dp, end = 8.dp) // adjust position to align with toggle
                         .size(40.dp)
-                        .offset(x = handOffsetX.dp, y = handOffsetY.dp)
+                        .offset { androidx.compose.ui.unit.IntOffset(handOffsetX.dp.roundToPx(), handOffsetY.dp.roundToPx()) }
                         .graphicsLayer(
                             scaleX = handScale,
                             scaleY = handScale
@@ -326,3 +322,9 @@ fun AnimatedPermissionCard(onClick: () -> Unit) {
         }
     }
 }
+
+
+
+
+
+

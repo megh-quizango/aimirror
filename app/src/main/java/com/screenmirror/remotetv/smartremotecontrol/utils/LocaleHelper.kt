@@ -3,6 +3,7 @@ package com.screenmirror.remotetv.smartremotecontrol.utils
 import android.content.Context
 import android.content.res.Configuration
 import java.util.Locale
+import androidx.core.content.edit
 
 object LocaleHelper {
     private const val PREFS_NAME = "cast_to_tv_prefs"
@@ -16,7 +17,7 @@ object LocaleHelper {
 
     fun setLanguage(context: Context, languageCode: String) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        prefs.edit().putString(KEY_LANGUAGE, languageCode).apply()
+        prefs.edit { putString(KEY_LANGUAGE, languageCode) }
     }
 
     fun applyLocale(context: Context): Context {

@@ -7,7 +7,6 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.util.DisplayMetrics
-import android.util.Log
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.FrameLayout
@@ -25,11 +24,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
-import com.google.android.gms.ads.mediation.admob.AdMobAdapter
 import com.google.android.libraries.ads.mobile.sdk.banner.AdSize
 import com.google.android.libraries.ads.mobile.sdk.banner.AdView
 import com.google.android.libraries.ads.mobile.sdk.banner.BannerAd
@@ -37,6 +34,8 @@ import com.google.android.libraries.ads.mobile.sdk.banner.BannerAdRequest
 import com.google.android.libraries.ads.mobile.sdk.common.AdLoadCallback
 import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError
 import kotlinx.coroutines.flow.MutableStateFlow
+import androidx.core.graphics.toColorInt
+import java.util.UUID
 
 fun Context.findActivity(): Activity? {
     var context = this
@@ -70,7 +69,7 @@ fun CollapsibleBannerComposable(
     isHomeScreen: Boolean = false
 ) {
     val context = LocalContext.current
-    val lifecycleOwner = LocalLifecycleOwner.current
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
 
     val cachedBanner = remember(adUnitId) {
         if (isHomeScreen) {
@@ -80,20 +79,20 @@ fun CollapsibleBannerComposable(
         }
     }
 
-    val isReady by (cachedBanner?.isReady ?: MutableStateFlow(false)).collectAsState()
+    val isReady by cachedBanner.isReady.collectAsState()
 
     DisposableEffect(lifecycleOwner, adUnitId, cachedBanner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_PAUSE) {
-                CollapsibleBannerCache.pauseAd(adUnitId)
+                CollapsibleBannerCache.pauseAd()
             } else if (event == Lifecycle.Event.ON_RESUME) {
-                CollapsibleBannerCache.resumeAd(adUnitId)
+                CollapsibleBannerCache.resumeAd()
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
-            cachedBanner?.isReleased = true
+            cachedBanner.isReleased = true
         }
     }
 
@@ -106,36 +105,34 @@ fun CollapsibleBannerComposable(
             .background(surfaceColor)
             .animateContentSize()
     ) {
-        if (cachedBanner != null) {
-            val adView = cachedBanner.adView
+        val adView = cachedBanner.adView
 
-            AndroidView(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .wrapContentHeight(),
-                factory = { ctx ->
-                    FrameLayout(ctx).apply {
-                        layoutParams = ViewGroup.LayoutParams(
-                            ViewGroup.LayoutParams.MATCH_PARENT,
-                            ViewGroup.LayoutParams.WRAP_CONTENT
-                        )
-                        setBackgroundColor(surfaceColorInt)
-                    }
-                },
-                update = { frame ->
-                    if (isReady) {
-                        (adView.parent as? ViewGroup)?.removeView(adView)
-                        if (adView.parent == null) {
-                            adView.setBackgroundColor(surfaceColorInt)
-                            frame.removeAllViews()
-                            frame.addView(adView)
-                        }
-                        frame.requestLayout()
-                        frame.invalidate()
-                    }
+        AndroidView(
+            modifier = Modifier
+                .fillMaxWidth()
+                .wrapContentHeight(),
+            factory = { ctx ->
+                FrameLayout(ctx).apply {
+                    layoutParams = ViewGroup.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT
+                    )
+                    setBackgroundColor(surfaceColorInt)
                 }
-            )
-        }
+            },
+            update = { frame ->
+                if (isReady) {
+                    (adView.parent as? ViewGroup)?.removeView(adView)
+                    if (adView.parent == null) {
+                        adView.setBackgroundColor(surfaceColorInt)
+                        frame.removeAllViews()
+                        frame.addView(adView)
+                    }
+                    frame.requestLayout()
+                    frame.invalidate()
+                }
+            }
+        )
     }
 }
 
@@ -200,7 +197,7 @@ object CollapsibleBannerCache {
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.WRAP_CONTENT
             )
-            setBackgroundColor(android.graphics.Color.parseColor("#0F2C59"))
+            setBackgroundColor("#0F2C59".toColorInt())
             resize(getAdaptiveAdSize(activityContext))
         }
         val cachedBanner = CachedBanner(adView, isReady)
@@ -208,14 +205,14 @@ object CollapsibleBannerCache {
         fun buildAdRequest(requestAdUnitId: String): BannerAdRequest {
             val extras = Bundle()
             extras.putString("collapsible", collapsePosition)
-            extras.putString("collapsible_request_id", java.util.UUID.randomUUID().toString())
+            extras.putString("collapsible_request_id", UUID.randomUUID().toString())
             return BannerAdRequest.Builder(requestAdUnitId, getAdaptiveAdSize(activityContext))
                 .setGoogleExtrasBundle(extras)
                 .build()
         }
 
-        var loadBanner: ((String) -> Unit)? = null
-        
+        var loadBanner: ((String) -> Unit)?
+
         loadBanner = { requestAdUnitId ->
             if (!cachedBanner.isReleased && !cachedBanner.isLoading) {
                 cachedBanner.isLoading = true
@@ -234,7 +231,7 @@ object CollapsibleBannerCache {
                         }
                     }
 
-                    override fun onAdFailedToLoad(error: LoadAdError) {
+                    override fun onAdFailedToLoad(adError: LoadAdError) {
                         runOnMainThread {
                             cachedBanner.isLoading = false
                             if (cachedBanner.isReleased) return@runOnMainThread
@@ -244,12 +241,12 @@ object CollapsibleBannerCache {
             }
         }
 
-        loadBanner!!(adUnitId)
+        loadBanner(adUnitId)
         return cachedBanner
     }
 
-    fun pauseAd(adUnitId: String) {}
-    fun resumeAd(adUnitId: String) {}
+    fun pauseAd() {}
+    fun resumeAd() {}
 }
 
 private fun getAdaptiveAdSize(context: Context): AdSize {

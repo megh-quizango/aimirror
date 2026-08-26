@@ -77,9 +77,9 @@ object RemoteAppMapper {
     /**
      * Returns a single Samsung App ID (first/best match) for backward compatibility.
      */
-    fun getSamsungAppId(appName: String): String? {
-        return getSamsungAppIds(appName).firstOrNull()
-    }
+//    fun getSamsungAppId(appName: String): String? {
+//        return getSamsungAppIds(appName).firstOrNull()
+//    }
 
     fun getLgAppId(appName: String): String? {
         return lgAppIds[appName]

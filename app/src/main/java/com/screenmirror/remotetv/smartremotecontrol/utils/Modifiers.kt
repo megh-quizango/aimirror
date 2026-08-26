@@ -11,7 +11,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.composed
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
@@ -50,7 +49,9 @@ fun Modifier.bounceClick(
         interactionSource.interactions.collect { interaction ->
             if (interaction is androidx.compose.foundation.interaction.PressInteraction.Press) {
                 val isEnabled = prefs.getBoolean("haptic_feedback_enabled", true)
-                android.util.Log.d("HapticDebug", "Button pressed. Haptic enabled in prefs: " + isEnabled)
+                android.util.Log.d("HapticDebug",
+                    "Button pressed. Haptic enabled in prefs: $isEnabled"
+                )
                 
                 if (isEnabled) {
                     try {

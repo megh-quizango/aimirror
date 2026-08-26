@@ -14,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import com.screenmirror.remotetv.smartremotecontrol.ui.components.NoInternetDialog
 import com.screenmirror.remotetv.smartremotecontrol.utils.NetworkMonitor
 
@@ -57,9 +58,10 @@ fun CastToTVTheme(
     }
 
     val context = LocalContext.current
-    val displayMetrics = context.resources.displayMetrics
-    val widthPx = displayMetrics.widthPixels.toFloat()
-    val heightPx = displayMetrics.heightPixels.toFloat()
+    val configuration = androidx.compose.ui.platform.LocalConfiguration.current
+    val originalDensity = androidx.compose.ui.platform.LocalDensity.current
+    val widthPx = with(originalDensity) { configuration.screenWidthDp.dp.toPx() }
+    val heightPx = with(originalDensity) { configuration.screenHeightDp.dp.toPx() }
     
     // Design baseline: 390dp width, 844dp height
     val targetDensity = minOf(widthPx / 390f, heightPx / 844f)

@@ -38,7 +38,7 @@ class MirrorWebServer(port: Int) : NanoHTTPD(port) {
                             System.arraycopy(headerBytes, 0, currentBuffer!!, 0, headerBytes.size)
                             System.arraycopy(frame, 0, currentBuffer!!, headerBytes.size, frame.size)
                             pos = 0
-                        } catch (e: InterruptedException) {
+                        } catch (_: InterruptedException) {
                             return -1
                         }
                     }

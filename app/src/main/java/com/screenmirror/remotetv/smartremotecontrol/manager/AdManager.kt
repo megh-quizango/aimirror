@@ -1,7 +1,6 @@
 package com.screenmirror.remotetv.smartremotecontrol.manager
 
 import android.app.Activity
-import android.content.Context
 import com.google.android.libraries.ads.mobile.sdk.common.AdLoadCallback
 import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError
 import com.google.android.libraries.ads.mobile.sdk.common.AdRequest
@@ -17,18 +16,17 @@ import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdPreloader
 import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdRequest
 import com.google.android.libraries.ads.mobile.sdk.rewarded.RewardedAd
 import com.google.android.libraries.ads.mobile.sdk.rewarded.RewardedAdEventCallback
-import com.google.android.libraries.ads.mobile.sdk.rewarded.OnUserEarnedRewardListener
-import com.google.android.libraries.ads.mobile.sdk.rewarded.RewardItem
 import com.google.android.libraries.ads.mobile.sdk.rewarded.RewardedAdPreloader
 import com.screenmirror.remotetv.smartremotecontrol.utils.RemoteConfigHelper
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlin.time.Duration.Companion.milliseconds
 
 object AdManager {
     val isMobileAdsInitialized = MutableStateFlow(false)
 
-    fun loadAds(context: Context) {
-        // Obsolete, use initOnboardingPreloaders for startup
-    }
+//    fun loadAds(context: Context) {
+//        // Obsolete, use initOnboardingPreloaders for startup
+//    }
 
     fun initOnboardingPreloaders() {
         val mainIntId = RemoteConfigHelper.getMainInterstitialAdUnit()
@@ -45,7 +43,7 @@ object AdManager {
         InterstitialAdPreloader.start(backIntId, PreloadConfiguration(AdRequest.Builder(backIntId).build(), 1))
     }
 
-    fun loadNative(context: Context, adUnitId: String, onLoaded: (NativeAd?) -> Unit) {
+    fun loadNative(adUnitId: String, onLoaded: (NativeAd?) -> Unit) {
         val preloadResult = NativeAdPreloader.pollAd(adUnitId)
         if (preloadResult is NativeAdLoadResult.NativeAdSuccess) {
             onLoaded(preloadResult.ad)
@@ -54,8 +52,8 @@ object AdManager {
 
         val nativeAdRequest = NativeAdRequest.Builder(adUnitId, listOf(NativeAd.NativeAdType.NATIVE)).build()
         NativeAdLoader.load(nativeAdRequest, object : NativeAdLoaderCallback {
-            override fun onNativeAdLoaded(ad: NativeAd) {
-                onLoaded(ad)
+            override fun onNativeAdLoaded(nativeAd: NativeAd) {
+                onLoaded(nativeAd)
             }
 
             override fun onAdFailedToLoad(adError: LoadAdError) {
@@ -72,7 +70,7 @@ object AdManager {
                     onAdDismissed()
                 }
 
-                override fun onAdFailedToShowFullScreenContent(adError: com.google.android.libraries.ads.mobile.sdk.common.FullScreenContentError) {
+                override fun onAdFailedToShowFullScreenContent(fullScreenContentError: com.google.android.libraries.ads.mobile.sdk.common.FullScreenContentError) {
                     onAdDismissed()
                 }
             }
@@ -99,21 +97,21 @@ object AdManager {
 
         val startTime = System.currentTimeMillis()
         while (!isFinishedLoading && (System.currentTimeMillis() - startTime) < timeoutMillis) {
-            kotlinx.coroutines.delay(100)
+            kotlinx.coroutines.delay(100.milliseconds)
         }
 
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
             if (interstitialAd != null) {
-                interstitialAd?.adEventCallback = object : InterstitialAdEventCallback {
+                interstitialAd.adEventCallback = object : InterstitialAdEventCallback {
                     override fun onAdDismissedFullScreenContent() {
                         onAdDismissed()
                     }
 
-                    override fun onAdFailedToShowFullScreenContent(adError: com.google.android.libraries.ads.mobile.sdk.common.FullScreenContentError) {
+                    override fun onAdFailedToShowFullScreenContent(fullScreenContentError: com.google.android.libraries.ads.mobile.sdk.common.FullScreenContentError) {
                         onAdDismissed()
                     }
                 }
-                interstitialAd?.show(activity)
+                interstitialAd.show(activity)
             } else {
                 onAdDismissed()
             }
@@ -128,7 +126,7 @@ object AdManager {
                     onAdDismissed()
                 }
 
-                override fun onAdFailedToShowFullScreenContent(adError: com.google.android.libraries.ads.mobile.sdk.common.FullScreenContentError) {
+                override fun onAdFailedToShowFullScreenContent(fullScreenContentError: com.google.android.libraries.ads.mobile.sdk.common.FullScreenContentError) {
                     onAdDismissed()
                 }
             }
@@ -150,7 +148,7 @@ object AdManager {
                             onAdDismissed()
                         }
 
-                        override fun onAdFailedToShowFullScreenContent(adError: com.google.android.libraries.ads.mobile.sdk.common.FullScreenContentError) {
+                        override fun onAdFailedToShowFullScreenContent(fullScreenContentError: com.google.android.libraries.ads.mobile.sdk.common.FullScreenContentError) {
                             onAdDismissed()
                         }
                     }
@@ -167,15 +165,11 @@ object AdManager {
                     onAdDismissed()
                 }
 
-                override fun onAdFailedToShowFullScreenContent(adError: com.google.android.libraries.ads.mobile.sdk.common.FullScreenContentError) {
+                override fun onAdFailedToShowFullScreenContent(fullScreenContentError: com.google.android.libraries.ads.mobile.sdk.common.FullScreenContentError) {
                     onAdDismissed()
                 }
             }
-            preloadedAd.show(activity, object : OnUserEarnedRewardListener {
-                override fun onUserEarnedReward(rewardItem: RewardItem) {
-                    onUserEarnedReward()
-                }
-            })
+            preloadedAd.show(activity) { onUserEarnedReward() }
             return
         }
 
@@ -191,15 +185,11 @@ object AdManager {
                         onAdDismissed()
                     }
 
-                    override fun onAdFailedToShowFullScreenContent(adError: com.google.android.libraries.ads.mobile.sdk.common.FullScreenContentError) {
+                    override fun onAdFailedToShowFullScreenContent(fullScreenContentError: com.google.android.libraries.ads.mobile.sdk.common.FullScreenContentError) {
                         onAdDismissed()
                     }
                 }
-                ad.show(activity, object : OnUserEarnedRewardListener {
-                    override fun onUserEarnedReward(rewardItem: RewardItem) {
-                        onUserEarnedReward()
-                    }
-                })
+                ad.show(activity) { onUserEarnedReward() }
             }
         })
     }

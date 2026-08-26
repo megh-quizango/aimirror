@@ -56,7 +56,7 @@ class NetworkMonitor(context: Context) {
     fun stopMonitoring() {
         try {
             connectivityManager.unregisterNetworkCallback(networkCallback)
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             // Callback might already be unregistered or not registered
         }
     }

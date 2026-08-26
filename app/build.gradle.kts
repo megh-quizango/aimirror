@@ -55,17 +55,21 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
-    implementation("com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.2.1")
-    implementation("androidx.browser:browser:1.8.0")
-    implementation("io.coil-kt:coil-compose:2.4.0")
-    implementation("io.coil-kt:coil-video:2.4.0")
-    implementation("io.coil-kt:coil-svg:2.4.0")
-    implementation("com.airbnb.android:lottie-compose:6.4.0")
+    implementation(libs.ads.mobile.sdk)
+    implementation(libs.androidx.browser)
+    implementation(libs.coil.compose)
+    implementation(libs.coil.video)
+    implementation(libs.coil.svg)
+    implementation(libs.lottie.compose)
     implementation("com.github.ConnectSDK:Connect-SDK-Android:2.0.0")
-    implementation("org.nanohttpd:nanohttpd:2.3.1")
-    implementation("com.squareup.okhttp3:okhttp:4.12.0")
-    implementation("androidx.compose.material:material-icons-extended:1.6.0")
-    implementation("com.android.billingclient:billing-ktx:6.1.0")
+    implementation(libs.nanohttpd)
+    implementation(libs.okhttp)
+    implementation(libs.androidx.compose.material.icons.extended)
+    implementation(libs.billing.ktx)
+    
+    // Koin
+    implementation(libs.koin.androidx.compose)
+    implementation(libs.koin.android)
     
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
@@ -76,12 +80,12 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
     
     // Facebook SDK for App Events and Ads
-    implementation("com.facebook.android:facebook-android-sdk:18.3.0")
-    implementation("com.facebook.android:audience-network-sdk:6.+")
+    implementation(libs.facebook.android.sdk)
+    implementation(libs.audience.network.sdk)
     
     // Firebase
-    implementation(platform("com.google.firebase:firebase-bom:33.1.2"))
-    implementation("com.google.firebase:firebase-analytics")
-    implementation("com.google.firebase:firebase-crashlytics")
-    implementation("com.google.firebase:firebase-config")
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.analytics)
+    implementation(libs.firebase.crashlytics)
+    implementation(libs.firebase.config)
 }

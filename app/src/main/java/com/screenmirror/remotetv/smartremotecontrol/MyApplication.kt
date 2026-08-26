@@ -7,6 +7,9 @@ import com.facebook.ads.AudienceNetworkAds
 import com.google.firebase.FirebaseApp
 import com.screenmirror.remotetv.smartremotecontrol.utils.AnalyticsHelper
 import com.screenmirror.remotetv.smartremotecontrol.utils.RemoteConfigHelper
+import org.koin.android.ext.koin.androidContext
+import org.koin.android.ext.koin.androidLogger
+import org.koin.core.context.startKoin
 
 class MyApplication : Application() {
     override fun onCreate() {
@@ -24,5 +27,12 @@ class MyApplication : Application() {
         
         // Initialize Audience Network for Ads
         AudienceNetworkAds.initialize(this)
+        
+        // Initialize Koin
+        startKoin {
+            androidLogger()
+            androidContext(this@MyApplication)
+            modules(com.screenmirror.remotetv.smartremotecontrol.core.di.appModule)
+        }
     }
 }

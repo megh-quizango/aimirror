@@ -52,7 +52,7 @@ object RemoteConfigHelper {
     fun getLanguageNativeAdUnit(): String = remoteConfig.getString("ad_unit_language_native")
     fun getScreenMirroringNativeAdUnit(): String = remoteConfig.getString("ad_unit_screen_mirroring_native")
     fun getMainInterstitialAdUnit(): String = remoteConfig.getString("ad_unit_main_interstitial")
-    fun getScreenMirroringInterstitialAdUnit(): String = remoteConfig.getString("ad_unit_screen_mirroring_interstitial")
+//    fun getScreenMirroringInterstitialAdUnit(): String = remoteConfig.getString("ad_unit_screen_mirroring_interstitial")
     fun getScreenMirroringRewardedAdUnit(): String = remoteConfig.getString("ad_unit_screen_mirroring_rewarded")
     fun getBackInterstitialAdUnit(): String = remoteConfig.getString("ad_unit_back_interstitial")
 }

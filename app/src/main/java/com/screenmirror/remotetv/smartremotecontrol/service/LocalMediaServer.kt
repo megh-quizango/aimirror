@@ -1,16 +1,12 @@
 package com.screenmirror.remotetv.smartremotecontrol.service
 
 import android.content.Context
-import android.net.Uri
 import android.provider.OpenableColumns
 import android.util.Log
 import fi.iki.elonen.NanoHTTPD
-import java.io.InputStream
-import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import androidx.core.net.toUri
 
 class LocalMediaServer(private val context: Context, port: Int) : NanoHTTPD(port) {
     override fun serve(session: IHTTPSession): Response {
@@ -69,10 +65,12 @@ class LocalMediaServer(private val context: Context, port: Int) : NanoHTTPD(port
         }
         else if (session.uri == "/media") {
             val uriString = session.parameters["uri"]?.firstOrNull()
-            if (uriString == null) {
-                return newFixedLengthResponse(Response.Status.BAD_REQUEST, "text/plain", "Missing URI")
-            }
-            val uri = Uri.parse(uriString)
+                ?: return newFixedLengthResponse(
+                    Response.Status.BAD_REQUEST,
+                    "text/plain",
+                    "Missing URI"
+                )
+            val uri = uriString.toUri()
             val mimeType = context.contentResolver.getType(uri) ?: "application/octet-stream"
             
             var size: Long = -1
@@ -85,16 +83,18 @@ class LocalMediaServer(private val context: Context, port: Int) : NanoHTTPD(port
                         }
                     }
                 }
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 // Ignore
             }
 
             try {
-                val stream = context.contentResolver.openInputStream(uri)
-                if (stream == null) {
-                    return newFixedLengthResponse(Response.Status.NOT_FOUND, "text/plain", "File not found")
-                }
-                
+                val stream =
+                    context.contentResolver.openInputStream(uri) ?: return newFixedLengthResponse(
+                        Response.Status.NOT_FOUND,
+                        "text/plain",
+                        "File not found"
+                    )
+
                 // If we don't know the exact size, use chunked response
                 if (size <= 0) {
                     return newChunkedResponse(Response.Status.OK, mimeType, stream)
@@ -112,7 +112,7 @@ class LocalMediaServer(private val context: Context, port: Int) : NanoHTTPD(port
                         if (ranges.size > 1 && ranges[1].isNotEmpty()) {
                             end = ranges[1].toLong()
                         }
-                    } catch (e: NumberFormatException) {
+                    } catch (_: NumberFormatException) {
                         // ignore
                     }
                     

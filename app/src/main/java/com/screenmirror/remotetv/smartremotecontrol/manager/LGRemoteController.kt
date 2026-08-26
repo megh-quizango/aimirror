@@ -7,6 +7,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
+import androidx.core.content.edit
 
 /**
  * LG WebOS TV Remote Controller via WebSocket (SSAP protocol).
@@ -385,7 +386,7 @@ class LGRemoteController(private val context: Context) {
 
     private fun saveClientKey(key: String) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        prefs.edit().putString(KEY_CLIENT_KEY, key).apply()
+        prefs.edit { putString(KEY_CLIENT_KEY, key) }
     }
 
     /**

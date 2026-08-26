@@ -29,7 +29,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import com.connectsdk.core.AppInfo
@@ -37,6 +36,8 @@ import com.screenmirror.remotetv.smartremotecontrol.R
 import com.screenmirror.remotetv.smartremotecontrol.utils.bounceClick
 import com.screenmirror.remotetv.smartremotecontrol.utils.sdp
 import com.screenmirror.remotetv.smartremotecontrol.utils.ssp
+import kotlin.time.Duration.Companion.milliseconds
+import androidx.core.content.edit
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -165,7 +166,7 @@ val preFilledApps = listOf(
 @Composable
 fun ApplicationsBottomSheet(
     apps: List<AppInfo>,
-    isLoading: Boolean,
+//    isLoading: Boolean,
     onDismissRequest: () -> Unit,
     onAppClick: (AppInfo) -> Unit,
     onAppNameClick: (String) -> Unit
@@ -185,7 +186,7 @@ fun ApplicationsBottomSheet(
                 TextButton(onClick = {
                     val updated = hiddenApps.toMutableSet().apply { add(appToRemove!!.name) }
                     hiddenApps = updated
-                    prefs.edit().putStringSet("hidden_apps", updated).apply()
+                    prefs.edit { putStringSet("hidden_apps", updated) }
                     appToRemove = null
                 }) {
                     Text("Remove", color = Color.Red)
@@ -345,7 +346,7 @@ fun KeyboardBottomSheet(
     val focusRequester = androidx.compose.runtime.remember { FocusRequester() }
     
     androidx.compose.runtime.LaunchedEffect(Unit) {
-        delay(100)
+        delay(100.milliseconds)
         focusRequester.requestFocus()
     }
 

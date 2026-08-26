@@ -2,7 +2,6 @@ package com.screenmirror.remotetv.smartremotecontrol.service
 
 import android.app.*
 import com.screenmirror.remotetv.smartremotecontrol.R
-import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.PixelFormat
@@ -18,6 +17,7 @@ import android.view.WindowManager
 import androidx.core.app.NotificationCompat
 import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
+import androidx.core.graphics.createBitmap
 
 class ScreenRecorderService : Service() {
     private var mediaProjection: MediaProjection? = null
@@ -57,11 +57,25 @@ class ScreenRecorderService : Service() {
         return START_NOT_STICKY
     }
 
-    private fun startMirroring(resultCode: Int, resultData: Intent) {
-        val projectionManager = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
-        mediaProjection = projectionManager.getMediaProjection(resultCode, resultData)
+        private fun startMirroring(resultCode: Int, resultData: Intent) {
+        val projectionManager = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
+        
+        try {
+            mediaProjection = projectionManager.getMediaProjection(resultCode, resultData)
+        } catch (e: SecurityException) {
+            stopSelf()
+            return
+        }
 
-        val windowManager = getSystemService(Context.WINDOW_SERVICE) as WindowManager
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            mediaProjection?.registerCallback(object : MediaProjection.Callback() {
+                override fun onStop() {
+                    stopSelf()
+                }
+            }, null)
+        }
+
+        val windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
         val metrics = DisplayMetrics()
         windowManager.defaultDisplay.getMetrics(metrics)
         
@@ -90,7 +104,7 @@ class ScreenRecorderService : Service() {
         handler = android.os.Handler(handlerThread!!.looper)
 
         imageReader?.setOnImageAvailableListener({ reader ->
-            val image: Image? = try { reader.acquireLatestImage() } catch (e: Exception) { null }
+            val image: Image? = try { reader.acquireLatestImage() } catch (_: Exception) { null }
             if (image != null) {
                 val planes = image.planes
                 val buffer: ByteBuffer = planes[0].buffer
@@ -99,7 +113,7 @@ class ScreenRecorderService : Service() {
                 val rowPadding = rowStride - pixelStride * width
 
                 val bitmapWidth = width + rowPadding / pixelStride
-                val bitmap = Bitmap.createBitmap(bitmapWidth, height, Bitmap.Config.ARGB_8888)
+                val bitmap = createBitmap(bitmapWidth, height)
                 bitmap.copyPixelsFromBuffer(buffer)
                 
                 val croppedBitmap = Bitmap.createBitmap(bitmap, 0, 0, width, height)
@@ -128,3 +142,4 @@ class ScreenRecorderService : Service() {
         handlerThread?.quitSafely()
     }
 }
+

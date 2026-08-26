@@ -41,11 +41,7 @@ object DeviceManager {
         
         // If it has DLNA but no KeyControl, it's likely a Samsung/non-LG smart TV
         // that needs WebSocket remote
-        if (hasDLNA && !hasKeyControl) {
-            return true
-        }
-
-        return false
+        return hasDLNA && !hasKeyControl
     }
 
     /**
@@ -70,9 +66,7 @@ object DeviceManager {
 
         // If it has KeyControl, it's likely an LG TV (ConnectSDK's WebOS service provides this)
         val hasKeyControl = device.hasCapability(com.connectsdk.service.capability.KeyControl.Up)
-        if (hasKeyControl) return true
-
-        return false
+        return hasKeyControl
     }
 
     /**
@@ -97,27 +91,27 @@ object DeviceManager {
     /**
      * Disconnect all remote controllers.
      */
-    fun disconnectRemote() {
-        samsungRemote.disconnect()
-        lgRemote?.disconnect()
-    }
+//    fun disconnectRemote() {
+//        samsungRemote.disconnect()
+//        lgRemote?.disconnect()
+//    }
 
     /**
      * Connect the Samsung remote WebSocket when a Samsung TV is selected.
      */
-    fun connectSamsungRemote() {
-        val ip = getDeviceIpAddress() ?: return
-        if (isSamsungTV()) {
-            samsungRemote.connect(ip)
-        }
-    }
+//    fun connectSamsungRemote() {
+//        val ip = getDeviceIpAddress() ?: return
+//        if (isSamsungTV()) {
+//            samsungRemote.connect(ip)
+//        }
+//    }
 
     /**
      * Disconnect Samsung remote when device is disconnected.
      */
-    fun disconnectSamsungRemote() {
-        samsungRemote.disconnect()
-    }
+//    fun disconnectSamsungRemote() {
+//        samsungRemote.disconnect()
+//    }
 
     /**
      * Returns true if the device is fully connected.
@@ -130,7 +124,7 @@ object DeviceManager {
         return when {
             isSamsungTV() -> samsungRemote.isConnected()
             isLGTV() -> lgRemote?.isConnected() == true
-            else -> device.isConnected == true
+            else -> device.isConnected
         }
     }
 }

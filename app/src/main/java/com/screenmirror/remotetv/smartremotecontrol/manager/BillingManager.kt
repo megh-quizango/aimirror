@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import androidx.core.content.edit
 
 object BillingManager : PurchasesUpdatedListener {
 
@@ -30,9 +31,10 @@ object BillingManager : PurchasesUpdatedListener {
         sharedPreferences = context.getSharedPreferences("casttotv_prefs", Context.MODE_PRIVATE)
         _isPremium.value = sharedPreferences.getBoolean("is_premium", false)
         
+        val pendingPurchasesParams = PendingPurchasesParams.newBuilder().enableOneTimeProducts().build()
         billingClient = BillingClient.newBuilder(context)
             .setListener(this)
-            .enablePendingPurchases()
+            .enablePendingPurchases(pendingPurchasesParams)
             .build()
             
         connectToPlayBilling()
@@ -66,9 +68,10 @@ object BillingManager : PurchasesUpdatedListener {
         
         val params = QueryProductDetailsParams.newBuilder().setProductList(productList).build()
         
-        billingClient.queryProductDetailsAsync(params) { billingResult, productDetailsList ->
-            if (billingResult.responseCode == BillingClient.BillingResponseCode.OK && productDetailsList != null) {
-                _productDetailsList.value = productDetailsList
+        CoroutineScope(Dispatchers.IO).launch {
+            val result = billingClient.queryProductDetails(params)
+            if (result.billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
+                _productDetailsList.value = result.productDetailsList ?: emptyList()
             }
         }
     }
@@ -105,35 +108,34 @@ object BillingManager : PurchasesUpdatedListener {
     private fun queryPurchases() {
         if (!billingClient.isReady) return
         
-        billingClient.queryPurchasesAsync(
-            QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.SUBS).build()
-        ) { billingResult, purchases ->
-            if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
-                var hasActiveSub = false
-                for (purchase in purchases) {
+        CoroutineScope(Dispatchers.IO).launch {
+            val subsParams = QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.SUBS).build()
+            val subsResult = billingClient.queryPurchasesAsync(subsParams)
+            
+            var hasActiveSub = false
+            if (subsResult.billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
+                for (purchase in subsResult.purchasesList) {
                     if (purchase.purchaseState == Purchase.PurchaseState.PURCHASED) {
                         hasActiveSub = true
                         handlePurchase(purchase)
                     }
                 }
-                
-                billingClient.queryPurchasesAsync(
-                    QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.INAPP).build()
-                ) { inappResult, inappPurchases ->
-                    var hasActiveInapp = false
-                    if (inappResult.responseCode == BillingClient.BillingResponseCode.OK) {
-                        for (purchase in inappPurchases) {
-                            if (purchase.purchaseState == Purchase.PurchaseState.PURCHASED) {
-                                hasActiveInapp = true
-                                handlePurchase(purchase)
-                            }
-                        }
+            }
+            
+            val inappParams = QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.INAPP).build()
+            val inappResult = billingClient.queryPurchasesAsync(inappParams)
+            var hasActiveInapp = false
+            if (inappResult.billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
+                for (purchase in inappResult.purchasesList) {
+                    if (purchase.purchaseState == Purchase.PurchaseState.PURCHASED) {
+                        hasActiveInapp = true
+                        handlePurchase(purchase)
                     }
-                    
-                    val premium = hasActiveSub || hasActiveInapp
-                    setPremiumState(premium)
                 }
             }
+            
+            val premium = hasActiveSub || hasActiveInapp
+            setPremiumState(premium)
         }
     }
 
@@ -153,6 +155,6 @@ object BillingManager : PurchasesUpdatedListener {
     
     private fun setPremiumState(isPremium: Boolean) {
         _isPremium.value = isPremium
-        sharedPreferences.edit().putBoolean("is_premium", isPremium).apply()
+        sharedPreferences.edit { putBoolean("is_premium", isPremium) }
     }
 }
