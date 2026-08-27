@@ -92,6 +92,23 @@
     <string name="screen_mirroring_title">स्क्रीन मिररिंग</string>
     <string name="screen_mirroring_dont_leave">कनेक्ट होने से पहले इस पृष्ठ को न छोड़ें।</string>
     <string name="settings_languages">भाषाएँ</string>
+    <string name="settings_haptic_feedback">हैप्टिक फीडबैक</string>
     <string name="settings_share_app">ऐप साझा करें</string>
     <string name="settings_rate_app">ऐप को रेट करें</string>
+    <string name="first_3_days_free">पहले 3 दिन मुफ़्त</string>
+    <string name="lifetime_11_11_us">आजीवन: 11 US$</string>
+    <string name="manage_all_your_samsung_devices_with_one_remote">अपने सभी होम टीवी को प्रबंधित करें</string>
+    <string name="no_ads_just_pure_functionality">कोई विज्ञापन नहीं, केवल पूर्ण कार्यक्षमता</string>
+    <string name="user_friendly_and_simple_navigation">उपयोगकर्ता के अनुकूल और आसान नेविगेशन</string>
+    <string name="full_access_to_all_remote_features">सभी रिमोट सुविधाओं का पूर्ण उपयोग</string>
+    <string name="pay_once_use_forever">एक बार भुगतान करें। हमेशा इस्तेमाल करें</string>
+    <string name="start_free_connect_tv">मुफ़्त शुरू करें और टीवी कनेक्ट करें</string>
+    <string name="no_payments_now">अभी कोई भुगतान नहीं</string>
+    <string name="auto_renew_cancel_anytime">ऑटो-रिन्यू। कभी भी रद्द करें।</string>
+    <string name="terms">शर्तें</string>
+    <string name="privacy">गोपनीयता</string>
+    <string name="applications">एप्लिकेशन</string>
+    <string name="customize">अनुकूलित करें</string>
+    <string name="enable_free_trial">मुफ़्त ट्रायल शुरू करें</string>
+    <string name="upgrade_now">अभी अपग्रेड करें</string>
 </resources>

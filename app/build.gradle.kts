@@ -43,6 +43,12 @@ android {
             )
         }
     }
+    
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
 }
 
 dependencies {
@@ -89,3 +95,4 @@ dependencies {
     implementation(libs.firebase.crashlytics)
     implementation(libs.firebase.config)
 }
+

@@ -78,16 +78,16 @@
             android:exported="false" />
         <activity
             android:name=".presentation.settings.SettingsActivity"
-            android:screenOrientation="portrait" />
+            android:screenOrientation="fullSensor" />
         
         <activity
             android:name=".GuideFireTVActivity"
             android:exported="false"
-            android:screenOrientation="portrait" />
+            android:screenOrientation="fullSensor" />
         <activity
             android:name=".presentation.premium.PremiumActivity"
             android:exported="false"
-            android:screenOrientation="portrait" />
+            android:screenOrientation="fullSensor" />
         <activity
             android:name=".presentation.settings.HowToUseActivity"
             android:exported="false" />

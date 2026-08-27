@@ -108,20 +108,20 @@
     <string name="privacy">Privacy</string>
     <string name="applications">Applications</string>
     <string name="customize">Customize</string>
-    <string name="num_0">0</string>
-    <string name="num_1">1</string>
-    <string name="num_2">2</string>
-    <string name="num_3">3</string>
-    <string name="num_4">4</string>
-    <string name="num_5">5</string>
-    <string name="num_6">6</string>
-    <string name="num_7">7</string>
-    <string name="num_8">8</string>
-    <string name="num_9">9</string>
+    <string name="num_0" translatable="false">0</string>
+    <string name="num_1" translatable="false">1</string>
+    <string name="num_2" translatable="false">2</string>
+    <string name="num_3" translatable="false">3</string>
+    <string name="num_4" translatable="false">4</string>
+    <string name="num_5" translatable="false">5</string>
+    <string name="num_6" translatable="false">6</string>
+    <string name="num_7" translatable="false">7</string>
+    <string name="num_8" translatable="false">8</string>
+    <string name="num_9" translatable="false">9</string>
     <string name="enable_free_trial">Enable Free Trial</string>
     <string name="upgrade_now">Upgrade Now</string>
 
     <!-- Facebook SDK Placeholders -->
-    <string name="facebook_app_id">2294585814698837</string>
-    <string name="facebook_client_token">de19d5a26827bf586e3efb413b4120b2</string>
+    <string name="facebook_app_id" translatable="false">2294585814698837</string>
+    <string name="facebook_client_token" translatable="false">de19d5a26827bf586e3efb413b4120b2</string>
 </resources>

@@ -112,6 +112,7 @@ fun DashboardScreen() {
                 }
                 
                 val ipStr = String.format(
+                    locale = null,
                     "%d.%d.%d.%d",
                     ip and 0xff,
                     ip shr 8 and 0xff,

@@ -45,6 +45,7 @@
     <string name="settings_terms">Términos de servicio</string>
     <string name="settings_app_language">Idioma de la aplicación</string>
     <string name="settings_version">Versión</string>
+    <string name="settings_haptic_feedback">Respuesta háptica</string>
     <string name="permission_title">Permiso requerido</string>
     <string name="permission_subtitle">Para transmitir fotos, videos y audio a su televisor, otorgue permisos de almacenamiento.</string>
     <string name="permission_continue">Continuar</string>
@@ -94,4 +95,20 @@
     <string name="settings_languages">Idiomas</string>
     <string name="settings_share_app">Compartir App</string>
     <string name="settings_rate_app">Calificar App</string>
+    <string name="first_3_days_free">Los primeros 3 días gratis</string>
+    <string name="lifetime_11_11_us">De por vida: 11 US$</string>
+    <string name="manage_all_your_samsung_devices_with_one_remote">Administra todos tus televisores de casa con</string>
+    <string name="no_ads_just_pure_functionality">Sin anuncios, solo funcionalidad</string>
+    <string name="user_friendly_and_simple_navigation">Navegación sencilla y fácil de usar</string>
+    <string name="full_access_to_all_remote_features">Acceso completo a todas las funciones del control remoto</string>
+    <string name="pay_once_use_forever">Paga una vez. Úsalo para siempre</string>
+    <string name="start_free_connect_tv">Comienza GRATIS y conecta el TV</string>
+    <string name="no_payments_now">Sin pagos ahora</string>
+    <string name="auto_renew_cancel_anytime">Renovación automática. Cancela cuando quieras.</string>
+    <string name="terms">Términos</string>
+    <string name="privacy">Privacidad</string>
+    <string name="applications">Aplicaciones</string>
+    <string name="customize">Personalizar</string>
+    <string name="enable_free_trial">Activar prueba gratuita</string>
+    <string name="upgrade_now">Actualizar ahora</string>
 </resources>
