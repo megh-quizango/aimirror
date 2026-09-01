@@ -122,14 +122,12 @@ fun CollapsibleBannerComposable(
             },
             update = { frame ->
                 if (isReady) {
-                    (adView.parent as? ViewGroup)?.removeView(adView)
-                    if (adView.parent == null) {
+                    if (adView.parent != frame) {
+                        (adView.parent as? ViewGroup)?.removeView(adView)
                         adView.setBackgroundColor(surfaceColorInt)
                         frame.removeAllViews()
                         frame.addView(adView)
                     }
-                    frame.requestLayout()
-                    frame.invalidate()
                 }
             }
         )
@@ -137,8 +135,17 @@ fun CollapsibleBannerComposable(
 }
 
 object CollapsibleBannerCache {
+    // Store only Application Context tied banners to prevent Activity leaks, or clear them out.
+    // For now, we will provide a way to clear the pool when activity is destroyed.
     private var homeCachedBanner: CachedBanner? = null
     private val onboardingPool = mutableMapOf<String, CachedBanner?>()
+    
+    fun clearCache() {
+        homeCachedBanner?.adView?.destroy()
+        homeCachedBanner = null
+        onboardingPool.values.forEach { it?.adView?.destroy() }
+        onboardingPool.clear()
+    }
 
     fun getHomeBanner(
         activityContext: Context,

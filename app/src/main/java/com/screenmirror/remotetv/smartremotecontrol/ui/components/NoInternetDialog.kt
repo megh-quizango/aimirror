@@ -66,7 +66,7 @@ fun NoInternetDialog(
                 Spacer(modifier = Modifier.height(30.dp))
 
                 val infiniteTransition = rememberInfiniteTransition()
-                val shimmerTranslateX by infiniteTransition.animateFloat(
+                val shimmerTranslateX = infiniteTransition.animateFloat(
                     initialValue = -500f,
                     targetValue = 1000f,
                     animationSpec = infiniteRepeatable(
@@ -96,6 +96,7 @@ fun NoInternetDialog(
                                 )
                             )
                             // Shimmer effect
+                            val currentX = shimmerTranslateX.value
                             drawRect(
                                 brush = Brush.linearGradient(
                                     colors = listOf(
@@ -103,8 +104,8 @@ fun NoInternetDialog(
                                         Color(0x50FFFFFF),
                                         Color.Transparent
                                     ),
-                                    start = Offset(shimmerTranslateX, 0f),
-                                    end = Offset(shimmerTranslateX + 200f, size.height)
+                                    start = Offset(currentX, 0f),
+                                    end = Offset(currentX + 200f, size.height)
                                 )
                             )
                         },

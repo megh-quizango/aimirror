@@ -9,10 +9,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import androidx.core.content.edit
 
 object BillingManager : PurchasesUpdatedListener {
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private lateinit var billingClient: BillingClient
     private lateinit var sharedPreferences: SharedPreferences
@@ -68,7 +71,7 @@ object BillingManager : PurchasesUpdatedListener {
         
         val params = QueryProductDetailsParams.newBuilder().setProductList(productList).build()
         
-        CoroutineScope(Dispatchers.IO).launch {
+        scope.launch {
             val result = billingClient.queryProductDetails(params)
             if (result.billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
                 _productDetailsList.value = result.productDetailsList ?: emptyList()
@@ -108,7 +111,7 @@ object BillingManager : PurchasesUpdatedListener {
     private fun queryPurchases() {
         if (!billingClient.isReady) return
         
-        CoroutineScope(Dispatchers.IO).launch {
+        scope.launch {
             val subsParams = QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.SUBS).build()
             val subsResult = billingClient.queryPurchasesAsync(subsParams)
             
@@ -146,7 +149,7 @@ object BillingManager : PurchasesUpdatedListener {
                 val acknowledgePurchaseParams = AcknowledgePurchaseParams.newBuilder()
                     .setPurchaseToken(purchase.purchaseToken)
                     .build()
-                CoroutineScope(Dispatchers.IO).launch {
+                scope.launch {
                     billingClient.acknowledgePurchase(acknowledgePurchaseParams) { }
                 }
             }

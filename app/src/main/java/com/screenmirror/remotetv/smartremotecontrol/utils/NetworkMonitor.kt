@@ -9,8 +9,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-class NetworkMonitor(context: Context) {
-    private val connectivityManager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+class NetworkMonitor private constructor(context: Context) {
+    private val connectivityManager = context.applicationContext.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
 
     private val _isConnected = MutableStateFlow(checkInitialConnection())
     val isConnected: StateFlow<Boolean> = _isConnected.asStateFlow()
@@ -54,10 +54,17 @@ class NetworkMonitor(context: Context) {
     }
 
     fun stopMonitoring() {
-        try {
-            connectivityManager.unregisterNetworkCallback(networkCallback)
-        } catch (_: Exception) {
-            // Callback might already be unregistered or not registered
+        // Disabled for singleton to prevent unregistering app-wide monitor
+    }
+
+    companion object {
+        @Volatile
+        private var INSTANCE: NetworkMonitor? = null
+
+        fun getInstance(context: Context): NetworkMonitor {
+            return INSTANCE ?: synchronized(this) {
+                INSTANCE ?: NetworkMonitor(context).also { INSTANCE = it }
+            }
         }
     }
 }

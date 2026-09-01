@@ -1,6 +1,7 @@
 package com.screenmirror.remotetv.smartremotecontrol
 
 import android.os.Bundle
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -17,6 +18,7 @@ import com.screenmirror.remotetv.smartremotecontrol.ui.theme.CastToTVTheme
 class GuideFireTVActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         setContent {
             CastToTVTheme {
                 GuideScreen(onBackClick = { performBackPress() })
@@ -87,3 +89,4 @@ fun GuideScreen(onBackClick: () -> Unit) {
         }
     }
 }
+

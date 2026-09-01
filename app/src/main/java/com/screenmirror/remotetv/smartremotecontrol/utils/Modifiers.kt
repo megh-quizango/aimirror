@@ -42,37 +42,15 @@ fun Modifier.bounceClick(
         label = "highlight"
     )
 
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val prefs = remember { context.getSharedPreferences("casttotv_prefs", android.content.Context.MODE_PRIVATE) }
+    val view = androidx.compose.ui.platform.LocalView.current
+    val prefs = remember { view.context.getSharedPreferences("casttotv_prefs", android.content.Context.MODE_PRIVATE) }
+    val isEnabled = prefs.getBoolean("haptic_feedback_enabled", true)
     
     androidx.compose.runtime.LaunchedEffect(interactionSource) {
         interactionSource.interactions.collect { interaction ->
             if (interaction is androidx.compose.foundation.interaction.PressInteraction.Press) {
-                val isEnabled = prefs.getBoolean("haptic_feedback_enabled", true)
-                android.util.Log.d("HapticDebug",
-                    "Button pressed. Haptic enabled in prefs: $isEnabled"
-                )
-                
                 if (isEnabled) {
-                    try {
-                        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
-                            val vibratorManager = context.getSystemService(android.content.Context.VIBRATOR_MANAGER_SERVICE) as android.os.VibratorManager
-                            val vibrator = vibratorManager.defaultVibrator
-                            vibrator.vibrate(android.os.VibrationEffect.createOneShot(100, android.os.VibrationEffect.DEFAULT_AMPLITUDE))
-                            android.util.Log.d("HapticDebug", "Vibrated using API 31+ VibratorManager")
-                        } else if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-                            val vibrator = context.getSystemService(android.content.Context.VIBRATOR_SERVICE) as android.os.Vibrator
-                            vibrator.vibrate(android.os.VibrationEffect.createOneShot(100, android.os.VibrationEffect.DEFAULT_AMPLITUDE))
-                            android.util.Log.d("HapticDebug", "Vibrated using API 26+ Vibrator")
-                        } else {
-                            val vibrator = context.getSystemService(android.content.Context.VIBRATOR_SERVICE) as android.os.Vibrator
-                            @Suppress("DEPRECATION")
-                            vibrator.vibrate(100)
-                            android.util.Log.d("HapticDebug", "Vibrated using legacy Vibrator")
-                        }
-                    } catch (e: Exception) {
-                        android.util.Log.e("HapticDebug", "Failed to vibrate: " + e.message, e)
-                    }
+                    view.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
                 }
             }
         }

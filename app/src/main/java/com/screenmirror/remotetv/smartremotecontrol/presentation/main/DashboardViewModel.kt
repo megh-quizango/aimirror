@@ -26,8 +26,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 data class DashboardUiState(
     val connectedDevice: ConnectableDevice? = null,
@@ -43,8 +44,8 @@ class DashboardViewModel(private val deviceRepository: DeviceRepository) : ViewM
         updateState()
         
         viewModelScope.launch {
-            while (true) {
-                delay(1000.milliseconds)
+            while (isActive) {
+                delay(2.seconds)
                 updateState()
             }
         }

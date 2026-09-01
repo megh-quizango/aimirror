@@ -4,6 +4,7 @@ import android.content.Context
 import com.connectsdk.device.ConnectableDevice
 
 object DeviceManager {
+    @Volatile
     var currentDevice: ConnectableDevice? = null
     val samsungRemote: SamsungRemoteController = SamsungRemoteController()
     var lgRemote: LGRemoteController? = null
@@ -88,30 +89,6 @@ object DeviceManager {
         }
     }
 
-    /**
-     * Disconnect all remote controllers.
-     */
-//    fun disconnectRemote() {
-//        samsungRemote.disconnect()
-//        lgRemote?.disconnect()
-//    }
-
-    /**
-     * Connect the Samsung remote WebSocket when a Samsung TV is selected.
-     */
-//    fun connectSamsungRemote() {
-//        val ip = getDeviceIpAddress() ?: return
-//        if (isSamsungTV()) {
-//            samsungRemote.connect(ip)
-//        }
-//    }
-
-    /**
-     * Disconnect Samsung remote when device is disconnected.
-     */
-//    fun disconnectSamsungRemote() {
-//        samsungRemote.disconnect()
-//    }
 
     /**
      * Returns true if the device is fully connected.
@@ -128,3 +105,28 @@ object DeviceManager {
         }
     }
 }
+
+/**
+ * Disconnect all remote controllers.
+ */
+//    fun disconnectRemote() {
+//        samsungRemote.disconnect()
+//        lgRemote?.disconnect()
+//    }
+
+/**
+ * Connect the Samsung remote WebSocket when a Samsung TV is selected.
+ */
+//    fun connectSamsungRemote() {
+//        val ip = getDeviceIpAddress() ?: return
+//        if (isSamsungTV()) {
+//            samsungRemote.connect(ip)
+//        }
+//    }
+
+/**
+ * Disconnect Samsung remote when device is disconnected.
+ */
+//    fun disconnectSamsungRemote() {
+//        samsungRemote.disconnect()
+//    }

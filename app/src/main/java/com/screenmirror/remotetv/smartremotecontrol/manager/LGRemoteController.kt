@@ -69,7 +69,7 @@ class LGRemoteController(private val context: Context) {
     private var isConnected = false
     private var tvIpAddress: String? = null
     private val requestIdCounter = AtomicInteger(1)
-    private val pendingCallbacks = mutableMapOf<String, (JSONObject) -> Unit>()
+    private val pendingCallbacks = java.util.concurrent.ConcurrentHashMap<String, (JSONObject) -> Unit>()
 
     /**
      * Connect to the LG WebOS TV at the given IP address.

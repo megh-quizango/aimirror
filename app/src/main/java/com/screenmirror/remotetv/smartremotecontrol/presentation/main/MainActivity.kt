@@ -13,6 +13,7 @@ import com.screenmirror.remotetv.smartremotecontrol.presentation.browser.Youtube
 import com.screenmirror.remotetv.smartremotecontrol.presentation.browser.ScreenMirroringActivity
 
 import android.os.Bundle
+import kotlinx.coroutines.launch
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Image
@@ -68,11 +69,13 @@ class MainActivity : BaseActivity() {
         AdManager.initCoreAppPreloaders()
 
 
-        try {
-            localMediaServer = LocalMediaServer(applicationContext, 8081)
-            localMediaServer?.start()
-        } catch (e: Exception) {
-            e.printStackTrace()
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+            try {
+                localMediaServer = LocalMediaServer(applicationContext, 8081)
+                localMediaServer?.start()
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
         }
         
         enableEdgeToEdge(
@@ -91,6 +94,7 @@ class MainActivity : BaseActivity() {
     override fun onDestroy() {
         super.onDestroy()
         localMediaServer?.stop()
+        com.screenmirror.remotetv.smartremotecontrol.ui.components.CollapsibleBannerCache.clearCache()
     }
 }
 
@@ -488,10 +492,3 @@ fun DashboardScreen() {
         }
     }
 }
-
-
-
-
-
-
-

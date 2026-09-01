@@ -49,6 +49,7 @@ import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError
 import com.screenmirror.remotetv.smartremotecontrol.ui.theme.CastToTVTheme
 import com.screenmirror.remotetv.smartremotecontrol.ui.components.ShimmerEffect
 import com.screenmirror.remotetv.smartremotecontrol.manager.AdManager
+import kotlinx.coroutines.launch
 
 @SuppressLint("CustomSplashScreen")
 class SplashActivity : BaseActivity() {
@@ -61,10 +62,17 @@ class SplashActivity : BaseActivity() {
         }
 
         enableEdgeToEdge()
-        MobileAds.initialize(this, InitializationConfig.Builder("ca-app-pub-3940256099942544~3347511713").build())
-        AdManager.isMobileAdsInitialized.value = true
-        AdManager.initOnboardingPreloaders()
-        com.screenmirror.remotetv.smartremotecontrol.manager.BillingManager.initialize(this)
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+            MobileAds.initialize(this@SplashActivity, InitializationConfig.Builder("ca-app-pub-3940256099942544~3347511713").build())
+            AdManager.isMobileAdsInitialized.value = true
+            
+            // Wait for main thread to start preloaders as they touch AdManager state
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                AdManager.initOnboardingPreloaders()
+            }
+            
+            com.screenmirror.remotetv.smartremotecontrol.manager.BillingManager.initialize(this@SplashActivity)
+        }
         
         setContent {
             BackHandler(enabled = true) {}
@@ -89,7 +97,7 @@ fun SplashScreen(onTimeout: () -> Unit) {
     LaunchedEffect(Unit) {
         // Wait for interstitial and show, then call onTimeout
         val adUnitId = com.screenmirror.remotetv.smartremotecontrol.utils.RemoteConfigHelper.getMainInterstitialAdUnit()
-        AdManager.waitForInterstitialAndShow(context as android.app.Activity, adUnitId, 10000L) {
+        AdManager.waitForInterstitialAndShow(context as android.app.Activity, adUnitId, 3000L) {
             onTimeout()
         }
     }

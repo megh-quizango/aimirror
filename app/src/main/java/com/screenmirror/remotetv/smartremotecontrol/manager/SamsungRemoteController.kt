@@ -68,6 +68,7 @@ class SamsungRemoteController {
     }
 
     private var webSocket: WebSocket? = null
+    @Volatile
     private var isConnected = false
     private var tvIpAddress: String? = null
 

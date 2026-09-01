@@ -19,7 +19,6 @@ import com.google.android.libraries.ads.mobile.sdk.rewarded.RewardedAdEventCallb
 import com.google.android.libraries.ads.mobile.sdk.rewarded.RewardedAdPreloader
 import com.screenmirror.remotetv.smartremotecontrol.utils.RemoteConfigHelper
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlin.time.Duration.Companion.milliseconds
 
 object AdManager {
     val isMobileAdsInitialized = MutableStateFlow(false)
@@ -78,26 +77,23 @@ object AdManager {
             return
         }
 
-        var interstitialAd: InterstitialAd? = null
-        var isFinishedLoading = false
+        val adDeferred = kotlinx.coroutines.CompletableDeferred<InterstitialAd?>()
 
         val adRequest = AdRequest.Builder(adUnitId).build()
         InterstitialAd.load(
             adRequest,
             object : AdLoadCallback<InterstitialAd> {
                 override fun onAdFailedToLoad(adError: LoadAdError) {
-                    isFinishedLoading = true
+                    adDeferred.complete(null)
                 }
 
                 override fun onAdLoaded(ad: InterstitialAd) {
-                    interstitialAd = ad
-                    isFinishedLoading = true
+                    adDeferred.complete(ad)
                 }
             })
 
-        val startTime = System.currentTimeMillis()
-        while (!isFinishedLoading && (System.currentTimeMillis() - startTime) < timeoutMillis) {
-            kotlinx.coroutines.delay(100.milliseconds)
+        val interstitialAd = kotlinx.coroutines.withTimeoutOrNull(timeoutMillis) {
+            adDeferred.await()
         }
 
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {

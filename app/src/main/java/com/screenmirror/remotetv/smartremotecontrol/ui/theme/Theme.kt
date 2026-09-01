@@ -80,14 +80,8 @@ fun CastToTVTheme(
             content = {
                 content()
                 
-                val networkMonitor = remember { NetworkMonitor(context) }
+                val networkMonitor = remember { NetworkMonitor.getInstance(context) }
                 val isConnected by networkMonitor.isConnected.collectAsState()
-                
-                DisposableEffect(networkMonitor) {
-                    onDispose {
-                        networkMonitor.stopMonitoring()
-                    }
-                }
                 
                 if (!isConnected) {
                     NoInternetDialog(

@@ -65,25 +65,24 @@ import com.connectsdk.service.capability.KeyControl
 import com.screenmirror.remotetv.smartremotecontrol.manager.SamsungRemoteController
 import kotlin.time.Duration.Companion.milliseconds
 
-val Int.sdp: Dp
-    @Composable
-    get() {
-        val density = androidx.compose.ui.platform.LocalDensity.current
-        val windowInfo = androidx.compose.ui.platform.LocalWindowInfo.current
-        val screenWidth = with(density) { windowInfo.containerSize.width.toDp().value }
-        val ratio = screenWidth / 300f
-        return (this * ratio).dp
+// Cached ratio to avoid Composable overhead on every dimension read
+private var cachedRatio = 0f
+private var lastScreenWidth = 0
+
+@Composable
+fun UpdateRemoteScaleRatio() {
+    val screenWidth = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
+    if (screenWidth != lastScreenWidth) {
+        lastScreenWidth = screenWidth
+        cachedRatio = screenWidth / 300f
     }
+}
+
+val Int.sdp: Dp
+    get() = (this * (if (cachedRatio > 0f) cachedRatio else 1.3f)).dp
 
 val Int.ssp: TextUnit
-    @Composable
-    get() {
-        val density = androidx.compose.ui.platform.LocalDensity.current
-        val windowInfo = androidx.compose.ui.platform.LocalWindowInfo.current
-        val screenWidth = with(density) { windowInfo.containerSize.width.toDp().value }
-        val ratio = screenWidth / 300f
-        return (this * ratio).sp
-    }
+    get() = (this * (if (cachedRatio > 0f) cachedRatio else 1.3f)).sp
 
 class RemoteActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -102,7 +101,9 @@ class RemoteActivity : BaseActivity() {
 }
 
 @Composable
-fun RemoteScreen() {
+fun RemoteScreen(
+) {
+    UpdateRemoteScaleRatio()
     val context = LocalContext.current
 //    val isPremium by com.screenmirror.remotetv.smartremotecontrol.manager.BillingManager.isPremium.collectAsState()
     val imageLoader = remember {
@@ -154,20 +155,22 @@ fun RemoteScreen() {
     // Store the LG TV's native app entries for dynamic ID lookup
     var lgAppEntries by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<List<com.screenmirror.remotetv.smartremotecontrol.manager.LGRemoteController.AppEntry>>(emptyList()) }
 
+    var launchingAppText by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
+    val coroutineScope = androidx.compose.runtime.rememberCoroutineScope()
+
     // Fetch LG app list when connected to an LG TV
     LaunchedEffect(isConnected, isLG) {
         if (isConnected && isLG) {
             lgRemote?.fetchAppList { entries ->
-                lgAppEntries = entries
+                coroutineScope.launch(kotlinx.coroutines.Dispatchers.Main) {
+                    lgAppEntries = entries
+                }
             }
         } else if (!isConnected) {
             appsList = emptyList()
             lgAppEntries = emptyList()
         }
     }
-
-    var launchingAppText by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
-    val coroutineScope = androidx.compose.runtime.rememberCoroutineScope()
 
     val handleAppLaunch = { appName: String, appInfo: com.connectsdk.core.AppInfo? ->
         if (!isConnected) {
@@ -545,8 +548,8 @@ fun RemoteScreen() {
                                 contentDescription = null,
                                 modifier = Modifier
                                     .size(50.sdp)
-                                    .bounceClick(useCircleHighlight = true) { if (isConnected) { if (isSamsung) samsungRemote.sendKey(
-                                        SamsungRemoteController.KEY_UP) else if (isLG) lgRemote?.sendKey(com.screenmirror.remotetv.smartremotecontrol.manager.LGRemoteController.KEY_UP) else keyControl?.up(null) } else { showNoDeviceDialog = true } }
+                                    .bounceClick(useCircleHighlight = true) { RemoteClickInterceptor.handleClick(context) { if (isConnected) { if (isSamsung) samsungRemote.sendKey(
+                                        SamsungRemoteController.KEY_UP) else if (isLG) lgRemote?.sendKey(com.screenmirror.remotetv.smartremotecontrol.manager.LGRemoteController.KEY_UP) else keyControl?.up(null) } else { showNoDeviceDialog = true } } }
                                     .align(Alignment.TopCenter)
                                     .padding(16.sdp)
 
@@ -557,7 +560,7 @@ fun RemoteScreen() {
                                 contentDescription = null,
                                 modifier = Modifier
                                     .size(50.sdp)
-                                    .bounceClick(useCircleHighlight = true) { if (isConnected) { if (isSamsung) samsungRemote.sendKey(SamsungRemoteController.KEY_DOWN) else if (isLG) lgRemote?.sendKey(com.screenmirror.remotetv.smartremotecontrol.manager.LGRemoteController.KEY_DOWN) else keyControl?.down(null) } else { showNoDeviceDialog = true } }
+                                    .bounceClick(useCircleHighlight = true) { RemoteClickInterceptor.handleClick(context) { if (isConnected) { if (isSamsung) samsungRemote.sendKey(SamsungRemoteController.KEY_DOWN) else if (isLG) lgRemote?.sendKey(com.screenmirror.remotetv.smartremotecontrol.manager.LGRemoteController.KEY_DOWN) else keyControl?.down(null) } else { showNoDeviceDialog = true } } }
                                     .align(Alignment.BottomCenter)
                                     .padding(16.sdp)
 
@@ -568,7 +571,7 @@ fun RemoteScreen() {
                                 contentDescription = null,
                                 modifier = Modifier
                                     .size(50.sdp)
-                                    .bounceClick(useCircleHighlight = true) { if (isConnected) { if (isSamsung) samsungRemote.sendKey(SamsungRemoteController.KEY_LEFT) else if (isLG) lgRemote?.sendKey(com.screenmirror.remotetv.smartremotecontrol.manager.LGRemoteController.KEY_LEFT) else keyControl?.left(null) } else { showNoDeviceDialog = true } }
+                                    .bounceClick(useCircleHighlight = true) { RemoteClickInterceptor.handleClick(context) { if (isConnected) { if (isSamsung) samsungRemote.sendKey(SamsungRemoteController.KEY_LEFT) else if (isLG) lgRemote?.sendKey(com.screenmirror.remotetv.smartremotecontrol.manager.LGRemoteController.KEY_LEFT) else keyControl?.left(null) } else { showNoDeviceDialog = true } } }
                                     .align(Alignment.CenterStart)
                                     .padding(16.sdp)
 
@@ -581,7 +584,7 @@ fun RemoteScreen() {
                                     .size(50.sdp)
                                     .align(Alignment.CenterEnd)
                                     .padding(16.sdp)
-                                    .bounceClick(useCircleHighlight = true) { if (isConnected) { if (isSamsung) samsungRemote.sendKey(SamsungRemoteController.KEY_RIGHT) else if (isLG) lgRemote?.sendKey(com.screenmirror.remotetv.smartremotecontrol.manager.LGRemoteController.KEY_RIGHT) else keyControl?.right(null) } else { showNoDeviceDialog = true } }
+                                    .bounceClick(useCircleHighlight = true) { RemoteClickInterceptor.handleClick(context) { if (isConnected) { if (isSamsung) samsungRemote.sendKey(SamsungRemoteController.KEY_RIGHT) else if (isLG) lgRemote?.sendKey(com.screenmirror.remotetv.smartremotecontrol.manager.LGRemoteController.KEY_RIGHT) else keyControl?.right(null) } else { showNoDeviceDialog = true } } }
                             )
                             Text(
                                 text = androidx.compose.ui.res.stringResource(R.string.remote_ok),
@@ -590,7 +593,7 @@ fun RemoteScreen() {
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier
                                     .align(Alignment.Center)
-                                    .clickable { if (isConnected) { if (isSamsung) samsungRemote.sendKey(SamsungRemoteController.KEY_ENTER) else if (isLG) lgRemote?.sendKey(com.screenmirror.remotetv.smartremotecontrol.manager.LGRemoteController.KEY_ENTER) else keyControl?.ok(null) } else { showNoDeviceDialog = true } }
+                                    .clickable { RemoteClickInterceptor.handleClick(context) { if (isConnected) { if (isSamsung) samsungRemote.sendKey(SamsungRemoteController.KEY_ENTER) else if (isLG) lgRemote?.sendKey(com.screenmirror.remotetv.smartremotecontrol.manager.LGRemoteController.KEY_ENTER) else keyControl?.ok(null) } else { showNoDeviceDialog = true } } }
                                     .padding(16.sdp)
                             )
                         }
@@ -669,11 +672,15 @@ fun RemoteScreen() {
                                 appsLoading = true
                                 device?.getCapability(com.connectsdk.service.capability.Launcher::class.java)?.getAppList(object : com.connectsdk.service.capability.Launcher.AppListListener {
                                     override fun onSuccess(list: MutableList<com.connectsdk.core.AppInfo>?) {
-                                        appsList = list ?: emptyList()
-                                        appsLoading = false
+                                        coroutineScope.launch(kotlinx.coroutines.Dispatchers.Main) {
+                                            appsList = list ?: emptyList()
+                                            appsLoading = false
+                                        }
                                     }
                                     override fun onError(error: com.connectsdk.service.command.ServiceCommandError?) {
-                                        appsLoading = false
+                                        coroutineScope.launch(kotlinx.coroutines.Dispatchers.Main) {
+                                            appsLoading = false
+                                        }
                                     }
                                 })
                             } 
@@ -810,13 +817,30 @@ fun RemoteScreen() {
 
 
 
+object RemoteClickInterceptor {
+    var count = 0
+    fun handleClick(context: android.content.Context, onClick: () -> Unit) {
+        count++
+        if (count % 6 == 0) {
+            val adUnitId = com.screenmirror.remotetv.smartremotecontrol.utils.RemoteConfigHelper.getMainInterstitialAdUnit()
+            com.screenmirror.remotetv.smartremotecontrol.manager.AdManager.showInterstitial(context as android.app.Activity, adUnitId) {
+                onClick()
+            }
+        } else {
+            onClick()
+        }
+    }
+}
+
 @Composable
 fun SvgButton(svgAsset: String, bgRes: Int, sizeDp: Int, imageLoader: ImageLoader, enabled: Boolean = true, onClick: () -> Unit) {
+    UpdateRemoteScaleRatio()
+    val context = LocalContext.current
     Box(
         modifier = Modifier
             .size(sizeDp.sdp)
             .alpha(1f)
-            .bounceClick(enabled = enabled) { onClick() },
+            .bounceClick(enabled = enabled) { RemoteClickInterceptor.handleClick(context, onClick) },
         contentAlignment = Alignment.Center
     ) {
         Image(
@@ -839,11 +863,13 @@ fun SvgButton(svgAsset: String, bgRes: Int, sizeDp: Int, imageLoader: ImageLoade
 
 @Composable
 fun ExpandedSvgButton(svgAsset: String, bgRes: Int, heightDp: Int, imageLoader: ImageLoader, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
+    UpdateRemoteScaleRatio()
+    val context = LocalContext.current
     Box(
         modifier = modifier
             .height(heightDp.sdp)
             .alpha(1f)
-            .bounceClick(enabled = enabled) { onClick() },
+            .bounceClick(enabled = enabled) { RemoteClickInterceptor.handleClick(context, onClick) },
         contentAlignment = Alignment.Center
     ) {
         Image(
@@ -866,11 +892,13 @@ fun ExpandedSvgButton(svgAsset: String, bgRes: Int, heightDp: Int, imageLoader: 
 
 @Composable
 fun ExpandedPngButton(pngRes: Int, bgRes: Int, heightDp: Int, modifier: Modifier = Modifier, enabled: Boolean = true, iconPaddingDp: Int = 12, onClick: () -> Unit) {
+    UpdateRemoteScaleRatio()
+    val context = LocalContext.current
     Box(
         modifier = modifier
             .height(heightDp.sdp)
             .alpha(1f)
-            .bounceClick(enabled = enabled) { onClick() },
+            .bounceClick(enabled = enabled) { RemoteClickInterceptor.handleClick(context, onClick) },
         contentAlignment = Alignment.Center
     ) {
         Image(
@@ -893,11 +921,18 @@ fun ExpandedPngButton(pngRes: Int, bgRes: Int, heightDp: Int, modifier: Modifier
 
 @Composable
 fun ExpandedTextButton(text: String, bgRes: Int, heightDp: Int, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
+    UpdateRemoteScaleRatio()
+    val context = LocalContext.current
     Box(
         modifier = modifier
             .height(heightDp.sdp)
             .alpha(1f)
-            .bounceClick(enabled = enabled) { onClick() },
+            .bounceClick(enabled = enabled) {
+                RemoteClickInterceptor.handleClick(
+                    context,
+                    onClick
+                )
+            },
         contentAlignment = Alignment.Center
     ) {
         Image(
@@ -914,9 +949,4 @@ fun ExpandedTextButton(text: String, bgRes: Int, heightDp: Int, modifier: Modifi
         )
     }
 }
-
-
-
-
-
 

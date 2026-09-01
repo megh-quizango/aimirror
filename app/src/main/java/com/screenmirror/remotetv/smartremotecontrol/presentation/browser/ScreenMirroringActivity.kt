@@ -774,6 +774,3 @@ private fun populateNativeAdView(nativeAd: NativeAd, adView: NativeAdView) {
     val mediaView: com.google.android.libraries.ads.mobile.sdk.nativead.MediaView? = adView.findViewById(R.id.ad_media)
     adView.registerNativeAd(nativeAd, mediaView)
 }
-
-
-

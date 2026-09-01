@@ -114,7 +114,7 @@ fun ConnectScreen(onBackClick: () -> Unit) {
 
     // Pulse animation for the wifi icon during search
     val infiniteTransition = rememberInfiniteTransition()
-    val pulseScale by infiniteTransition.animateFloat(
+    val pulseScale = infiniteTransition.animateFloat(
         initialValue = 1f,
         targetValue = 1.15f,
         animationSpec = infiniteRepeatable(
@@ -122,7 +122,7 @@ fun ConnectScreen(onBackClick: () -> Unit) {
             repeatMode = RepeatMode.Reverse
         )
     )
-    val pulseAlpha by infiniteTransition.animateFloat(
+    val pulseAlpha = infiniteTransition.animateFloat(
         initialValue = 0.5f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
@@ -131,7 +131,7 @@ fun ConnectScreen(onBackClick: () -> Unit) {
         )
     )
     // Radar ring animation
-    val radarAlpha by infiniteTransition.animateFloat(
+    val radarAlpha = infiniteTransition.animateFloat(
         initialValue = 0.6f,
         targetValue = 0f,
         animationSpec = infiniteRepeatable(
@@ -139,7 +139,7 @@ fun ConnectScreen(onBackClick: () -> Unit) {
             repeatMode = RepeatMode.Restart
         )
     )
-    val radarScale by infiniteTransition.animateFloat(
+    val radarScale = infiniteTransition.animateFloat(
         initialValue = 1f,
         targetValue = 3f,
         animationSpec = infiniteRepeatable(
@@ -313,9 +313,9 @@ fun ConnectScreen(onBackClick: () -> Unit) {
                             modifier = Modifier
                                 .size(60.dp)
                                 .graphicsLayer {
-                                    scaleX = radarScale
-                                    scaleY = radarScale
-                                    alpha = radarAlpha
+                                    scaleX = radarScale.value
+                                    scaleY = radarScale.value
+                                    alpha = radarAlpha.value
                                 }
                                 .border(
                                     2.dp,
@@ -333,9 +333,9 @@ fun ConnectScreen(onBackClick: () -> Unit) {
                             .size(60.dp)
                             .graphicsLayer {
                                 if (isSearching) {
-                                    scaleX = pulseScale
-                                    scaleY = pulseScale
-                                    alpha = pulseAlpha
+                                    scaleX = pulseScale.value
+                                    scaleY = pulseScale.value
+                                    alpha = pulseAlpha.value
                                 }
                             }
                     )
@@ -426,7 +426,7 @@ fun ConnectScreen(onBackClick: () -> Unit) {
             
             // ── Device list ──
             if (devices.isNotEmpty()) {
-                items(devices) { device ->
+                items(devices, key = { it.id }) { device ->
                     val isSelected = connectedDevice?.id == device.id
                     val isFullyConnected = isSelected && com.screenmirror.remotetv.smartremotecontrol.manager.DeviceManager.isFullyConnected()
                     

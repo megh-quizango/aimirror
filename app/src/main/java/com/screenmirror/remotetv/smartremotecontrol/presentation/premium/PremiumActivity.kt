@@ -109,8 +109,7 @@ fun PremiumScreen(
         IconButton(
             onClick = onClose,
             modifier = Modifier
-                .padding(end = 16.dp)
-                .align(Alignment.TopEnd)
+                .statusBarsPadding().padding(end = 16.dp).align(Alignment.TopEnd)
         ) {
             Image(
                 painter = painterResource(id = R.drawable.ic_large_cancel),
@@ -122,8 +121,7 @@ fun PremiumScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 24.dp)
-                .padding(top = 16.dp, bottom = 24.dp),
+                .navigationBarsPadding().padding(horizontal = 24.dp).padding(top = 16.dp, bottom = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Spacer(modifier = Modifier.weight(1f))
@@ -313,6 +311,8 @@ fun PlanItem(
         )
     }
 }
+
+
 
 
 

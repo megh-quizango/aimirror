@@ -14,6 +14,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -39,13 +40,16 @@ class ConnectViewModel(
 
     private val discoveryListener = object : DiscoveryManagerListener {
         override fun onDeviceAdded(manager: DiscoveryManager, device: ConnectableDevice) {
-            _uiState.value = _uiState.value.copy(devices = manager.allDevices.values.toList())
+            val devices = manager.allDevices.values.toList()
+            _uiState.update { it.copy(devices = devices) }
         }
         override fun onDeviceUpdated(manager: DiscoveryManager, device: ConnectableDevice) {
-            _uiState.value = _uiState.value.copy(devices = manager.allDevices.values.toList())
+            val devices = manager.allDevices.values.toList()
+            _uiState.update { it.copy(devices = devices) }
         }
         override fun onDeviceRemoved(manager: DiscoveryManager, device: ConnectableDevice) {
-            _uiState.value = _uiState.value.copy(devices = manager.allDevices.values.toList())
+            val devices = manager.allDevices.values.toList()
+            _uiState.update { it.copy(devices = devices) }
         }
         override fun onDiscoveryFailed(manager: DiscoveryManager, error: ServiceCommandError) {
             stopSearch()

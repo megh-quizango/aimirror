@@ -8,6 +8,7 @@ import com.screenmirror.remotetv.smartremotecontrol.presentation.remote.RemoteAc
 
 import android.content.Intent
 import android.os.Bundle
+import kotlinx.coroutines.isActive
 import android.util.Log
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -59,16 +60,34 @@ suspend fun getAllImagesFromDevice(context: android.content.Context): List<Strin
     )
     val sortOrder = "${MediaStore.Images.Media.DATE_ADDED} DESC"
 
-    context.contentResolver.query(
-        MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
-        projection,
-        null,
-        null,
-        sortOrder
-    )?.use { cursor ->
-        val idColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media._ID)
-        while (cursor.moveToNext()) {
-            val id = cursor.getLong(idColumn)
+    
+    val queryArgs = android.os.Bundle().apply {
+        putStringArray(android.content.ContentResolver.QUERY_ARG_SORT_COLUMNS, arrayOf(MediaStore.Images.Media.DATE_ADDED))
+        putInt(android.content.ContentResolver.QUERY_ARG_SORT_DIRECTION, android.content.ContentResolver.QUERY_SORT_DIRECTION_DESCENDING)
+        putInt(android.content.ContentResolver.QUERY_ARG_LIMIT, 150)
+    }
+    
+    val cursor = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+        context.contentResolver.query(
+            MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+            projection,
+            queryArgs,
+            null
+        )
+    } else {
+        context.contentResolver.query(
+            MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+            projection,
+            null,
+            null,
+            sortOrder + " LIMIT 150"
+        )
+    }
+    
+    cursor?.use { c ->
+        val idColumn = c.getColumnIndexOrThrow(MediaStore.Images.Media._ID)
+        while (c.moveToNext()) {
+            val id = c.getLong(idColumn)
             val contentUri = ContentUris.withAppendedId(
                 MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
                 id
@@ -77,6 +96,27 @@ suspend fun getAllImagesFromDevice(context: android.content.Context): List<Strin
         }
     }
     return@withContext imageList
+}
+
+private object MediaServerHolder {
+    @Volatile
+    private var server: com.screenmirror.remotetv.smartremotecontrol.service.LocalMediaServer? = null
+
+    fun ensureStarted(context: android.content.Context) {
+        if (server == null) {
+            synchronized(this) {
+                if (server == null) {
+                    try {
+                        val s = com.screenmirror.remotetv.smartremotecontrol.service.LocalMediaServer(context.applicationContext, 8081)
+                        s.start()
+                        server = s
+                    } catch (_: Exception) {
+                        // Port may already be in use
+                    }
+                }
+            }
+        }
+    }
 }
 
 class MediaControlActivity : BaseActivity() {
@@ -151,11 +191,7 @@ fun MediaControlScreen(device: ConnectableDevice?, initialMediaUrl: String, medi
 
     // Launch media when screen starts or url changes
     LaunchedEffect(currentMediaUrl) {
-        try {
-            com.screenmirror.remotetv.smartremotecontrol.service.LocalMediaServer(context, 8081).start()
-        } catch (_: Exception) {
-            // Ignore if already started
-        }
+        MediaServerHolder.ensureStarted(context)
         
         if (device != null) {
             val player = device.mediaPlayer
@@ -211,7 +247,7 @@ fun MediaControlScreen(device: ConnectableDevice?, initialMediaUrl: String, medi
 
     // Periodically update position and duration
     LaunchedEffect(mediaControl) {
-        while (mediaControl != null) {
+        while (isActive && mediaControl != null) {
             mediaControl?.getPosition(object : MediaControl.PositionListener {
                 override fun onSuccess(position: Long) {
                     currentPosition = position
@@ -326,7 +362,7 @@ fun MediaControlScreen(device: ConnectableDevice?, initialMediaUrl: String, medi
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    itemsIndexed(imageList) { index, imgUrl ->
+                    itemsIndexed(imageList, key = { index, imgUrl -> imgUrl + index }) { index, imgUrl ->
                         val isSelected = index == currentIndex
                         AsyncImage(
                             model = imgUrl,

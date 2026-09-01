@@ -140,7 +140,7 @@ fun PermissionScreen(onContinue: () -> Unit) {
 
             // Shimmer Transition
             val shimmerTransition = rememberInfiniteTransition(label = "shimmer")
-            val translateAnim by shimmerTransition.animateFloat(
+            val translateAnim = shimmerTransition.animateFloat(
                 initialValue = -1000f,
                 targetValue = 3000f,
                 animationSpec = infiniteRepeatable(
@@ -174,8 +174,8 @@ fun PermissionScreen(onContinue: () -> Unit) {
                                 Color.White.copy(alpha = 0.4f),
                                 Color.White.copy(alpha = 0f)
                             ),
-                            start = Offset(translateAnim - 200f, 0f),
-                            end = Offset(translateAnim, size.height)
+                            start = Offset(translateAnim.value - 200f, 0f),
+                            end = Offset(translateAnim.value, size.height)
                         )
                         drawRect(brush = shimmerBrush)
                     }
@@ -199,7 +199,7 @@ fun PermissionScreen(onContinue: () -> Unit) {
 fun AnimatedPermissionCard(onClick: () -> Unit) {
     val transition = rememberInfiniteTransition(label = "hand_anim")
 
-    val progress by transition.animateFloat(
+    val progressState = transition.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
@@ -209,43 +209,17 @@ fun AnimatedPermissionCard(onClick: () -> Unit) {
         label = "progress"
     )
 
-    val isOn = (progress in 0.25f..0.75f)
+    val isOn by androidx.compose.runtime.derivedStateOf { (progressState.value in 0.25f..0.75f) }
 
     fun lerp(start: Float, stop: Float, fraction: Float): Float {
         return (1 - fraction) * start + fraction * stop
-    }
-
-    val handOffsetX = when {
-        progress < 0.2f -> lerp(50f, 0f, progress / 0.2f)
-        progress < 0.4f -> 0f
-        progress < 0.5f -> lerp(0f, 50f, (progress - 0.4f) / 0.1f)
-        progress < 0.7f -> lerp(50f, 0f, (progress - 0.5f) / 0.2f)
-        progress < 0.9f -> 0f
-        else -> lerp(0f, 50f, (progress - 0.9f) / 0.1f)
-    }
-
-    val handOffsetY = when {
-        progress < 0.2f -> lerp(50f, 0f, progress / 0.2f)
-        progress < 0.4f -> 0f
-        progress < 0.5f -> lerp(0f, 50f, (progress - 0.4f) / 0.1f)
-        progress < 0.7f -> lerp(50f, 0f, (progress - 0.5f) / 0.2f)
-        progress < 0.9f -> 0f
-        else -> lerp(0f, 50f, (progress - 0.9f) / 0.1f)
-    }
-
-    val handScale = when (progress) {
-        in 0.2f..0.3f -> lerp(1f, 0.85f, (progress - 0.2f) / 0.1f)
-        in 0.3f..0.4f -> lerp(0.85f, 1f, (progress - 0.3f) / 0.1f)
-        in 0.7f..0.8f -> lerp(1f, 0.85f, (progress - 0.7f) / 0.1f)
-        in 0.8f..0.9f -> lerp(0.85f, 1f, (progress - 0.8f) / 0.1f)
-        else -> 1f
     }
     
     val trackColor = if (isOn) Color(0xFF1E85FF).copy(alpha = 0.5f) else Color(0xFF9A999F).copy(alpha = 0.5f)
     val thumbColor = if (isOn) Color(0xFF1E85FF) else Color(0xFF9A999F)
 
     val thumbOffsetTarget = if (isOn) 14f else 0f
-    val thumbOffsetAnim by animateFloatAsState(
+    val thumbOffsetAnim = animateFloatAsState(
         targetValue = thumbOffsetTarget,
         animationSpec = tween(durationMillis = 200),
         label = "thumb_offset"
@@ -298,7 +272,7 @@ fun AnimatedPermissionCard(onClick: () -> Unit) {
                     // Thumb
                     Box(
                         modifier = Modifier
-                            .offset { androidx.compose.ui.unit.IntOffset(thumbOffsetAnim.dp.roundToPx(), 0) }
+                            .offset { androidx.compose.ui.unit.IntOffset(thumbOffsetAnim.value.dp.roundToPx(), 0) }
                             .size(28.dp)
                             .clip(CircleShape)
                             .background(thumbColor)
@@ -312,11 +286,38 @@ fun AnimatedPermissionCard(onClick: () -> Unit) {
                     modifier = Modifier
                         .padding(top = 16.dp, end = 8.dp) // adjust position to align with toggle
                         .size(40.dp)
-                        .offset { androidx.compose.ui.unit.IntOffset(handOffsetX.dp.roundToPx(), handOffsetY.dp.roundToPx()) }
-                        .graphicsLayer(
-                            scaleX = handScale,
+                        .graphicsLayer {
+                            val progress = progressState.value
+                            val handOffsetX = when {
+                                progress < 0.2f -> lerp(50f, 0f, progress / 0.2f)
+                                progress < 0.4f -> 0f
+                                progress < 0.5f -> lerp(0f, 50f, (progress - 0.4f) / 0.1f)
+                                progress < 0.7f -> lerp(50f, 0f, (progress - 0.5f) / 0.2f)
+                                progress < 0.9f -> 0f
+                                else -> lerp(0f, 50f, (progress - 0.9f) / 0.1f)
+                            }
+
+                            val handOffsetY = when {
+                                progress < 0.2f -> lerp(50f, 0f, progress / 0.2f)
+                                progress < 0.4f -> 0f
+                                progress < 0.5f -> lerp(0f, 50f, (progress - 0.4f) / 0.1f)
+                                progress < 0.7f -> lerp(50f, 0f, (progress - 0.5f) / 0.2f)
+                                progress < 0.9f -> 0f
+                                else -> lerp(0f, 50f, (progress - 0.9f) / 0.1f)
+                            }
+
+                            val handScale = when (progress) {
+                                in 0.2f..0.3f -> lerp(1f, 0.85f, (progress - 0.2f) / 0.1f)
+                                in 0.3f..0.4f -> lerp(0.85f, 1f, (progress - 0.3f) / 0.1f)
+                                in 0.7f..0.8f -> lerp(1f, 0.85f, (progress - 0.7f) / 0.1f)
+                                in 0.8f..0.9f -> lerp(0.85f, 1f, (progress - 0.8f) / 0.1f)
+                                else -> 1f
+                            }
+                            translationX = handOffsetX.dp.toPx()
+                            translationY = handOffsetY.dp.toPx()
+                            scaleX = handScale
                             scaleY = handScale
-                        )
+                        }
                 )
             }
         }
